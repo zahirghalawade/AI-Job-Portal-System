@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify OTP</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial;
+        display: flex;
+        height: 100vh;
+        background: #0d0d0d;
+        color: white;
+    }
+
+    .left {
+        width: 50%;
+        background: url('https://images.unsplash.com/photo-1518770660439-4636190af475') no-repeat center;
+        background-size: cover;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px;
+    }
+
+    .left h1 {
+        font-size: 45px;
+        color: #f4b400;
+    }
+
+    .left p {
+        color: #ccc;
+    }
+
+    .right {
+        width: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #111;
+    }
+
+    .form-box {
+        width: 360px;
+        text-align: center;
+    }
+
+    .otp-box {
+        display: flex;
+        justify-content: space-between;
+        margin: 20px 0;
+    }
+
+    .otp-box input {
+        width: 45px;
+        height: 50px;
+        font-size: 20px;
+        text-align: center;
+        background: #1e1e1e;
+        border: none;
+        color: white;
+        border-radius: 6px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        background: #f4b400;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 6px;
+    }
+</style>
+
+</head>
+
+<body>
+
+<div class="left">
+    <h1>AI Job Portal</h1>
+    <p>Enter the OTP sent to your email</p>
+</div>
+
+<div class="right">
+    <div class="form-box">
+
+        <h2>Verify OTP</h2>
+
+        <div class="otp-box">
+            <input maxlength="1" oninput="moveNext(this,1)">
+            <input maxlength="1" oninput="moveNext(this,2)">
+            <input maxlength="1" oninput="moveNext(this,3)">
+            <input maxlength="1" oninput="moveNext(this,4)">
+            <input maxlength="1" oninput="moveNext(this,5)">
+            <input maxlength="1" oninput="moveNext(this,6)">
+        </div>
+
+        <button onclick="verifyOtp()">Verify OTP</button>
+
+    </div>
+</div>
+
+<script>
+
+function moveNext(current, nextIndex) {
+    let inputs = document.querySelectorAll(".otp-box input");
+    if (current.value.length === 1 && nextIndex < inputs.length) {
+        inputs[nextIndex].focus();
+    }
+}
+
+function getOtp() {
+    let inputs = document.querySelectorAll(".otp-box input");
+    let otp = "";
+    inputs.forEach(i => otp += i.value);
+    return otp;
+}
+
+function verifyOtp() {
+    let otp = getOtp();
+
+    let params = new URLSearchParams(window.location.search);
+    let email = params.get("email");
+
+    fetch("http://localhost:8081/auth/verify-otp", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            email: email,
+            otp: otp
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        alert(data.message);
+
+        if (data.success) {
+            localStorage.setItem("otp", otp);
+            window.location.href = "reset.html?email=" + email;
+        }
+
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Something went wrong");
+    });
+}
+
+</script>
+
+</body>
+</html>

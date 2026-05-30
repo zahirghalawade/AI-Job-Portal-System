@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Jobs</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f5f6fa;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 30px;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.logo {
+    color: #f4b400;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.nav a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: #333;
+}
+
+.nav a:hover {
+    color: #f4b400;
+}
+
+/* CONTAINER */
+.container {
+    padding: 30px;
+}
+
+/* GRID */
+.job-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* CARD */
+.job-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.job-card:hover {
+    transform: translateY(-5px);
+}
+
+/* TOP */
+.job-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.job-id {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.status {
+    background: #e6f7ec;
+    color: green;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+/* BODY */
+.job-body {
+    margin-top: 15px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    margin: 12px 0;
+}
+
+.label {
+    color: gray;
+    font-size: 12px;
+}
+
+.value {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* BUTTON */
+button {
+    margin-top: 15px;
+    width: 100%;
+    background: #2f6fed;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #1e4fcf;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <div class="logo">AI Job Portal</div>
+
+```
+<div class="nav">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="applications.html">Applications</a>
+    <a href="profile.html">Profile</a>
+</div>
+```
+
+</div>
+
+<div class="container">
+    <h2>Available Jobs</h2>
+    <div class="job-grid" id="jobList"></div>
+</div>
+
+<script>
+
+// 🔥 UPDATED: FETCH FROM BACKEND
+function loadJobs() {
+
+    fetch("http://localhost:8081/jobs")
+    .then(res => res.json())
+    .then(jobs => {
+
+        let container = document.getElementById("jobList");
+        container.innerHTML = "";
+
+        jobs.forEach(job => {
+
+            let div = document.createElement("div");
+            div.className = "job-card";
+
+            div.innerHTML = `
+                <div class="job-top">
+                    <div class="job-id">JOB-ID-${job.id}</div>
+                    <div class="status">Open</div>
+                </div>
+
+                <div class="job-body">
+
+                    <div class="row">
+                        <div>
+                            <div class="label">Looking for</div>
+                            <div class="value">${job.title}</div>
+                        </div>
+
+                        <div>
+                            <div class="label">Location</div>
+                            <div class="value">${job.location || "-"}</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div>
+                            <div class="label">Salary</div>
+                            <div class="value">Upto ${job.salary || "-"}</div>
+                        </div>
+
+                        <div>
+                            <div class="label">Company</div>
+                            <div class="value">${job.company || "-"}</div>
+                        </div>
+                    </div>
+
+                    <button onclick="openDetails(${job.id})">Know More</button>
+                </div>
+            `;
+
+            container.appendChild(div);
+        });
+
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error loading jobs from backend");
+    });
+}
+
+// 🔥 REDIRECT
+function openDetails(jobId) {
+    window.location.href = "job-details.html?id=" + jobId;
+}
+
+loadJobs();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Job Portal</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',Arial;
+    background:#f5f7fb;
+}
+
+/* ================= HEADER ================= */
+header{
+    position:relative;
+    padding:18px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:white;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+header::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:50%;
+    height:100%;
+    background:linear-gradient(120deg,transparent,rgba(37,99,235,0.2),transparent);
+    animation:shineMove 5s linear infinite;
+}
+@keyframes shineMove{
+    0%{ left:-100%; }
+    100%{ left:100%; }
+}
+header *{ position:relative; z-index:2; }
+header h2{ font-size:28px; color:#1e293b; }
+.login-btn{
+    background:#2563eb;
+    color:white;
+    padding:8px 20px;
+    border-radius:20px;
+    text-decoration:none;
+    font-weight:bold;
+    transition:0.3s;
+}
+.login-btn:hover{
+    background:#1e40af;
+    transform:scale(1.05);
+}
+
+/* ================= HERO ================= */
+.hero{
+    text-align:center;
+    padding:90px 20px;
+    background:linear-gradient(135deg,#e0f2fe,#bae6fd);
+}
+.hero h1{ font-size:42px; color:#1e293b; }
+
+/* ================= ROLE ================= */
+.role-section{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    margin-top:-40px;
+}
+.role-card{
+    width:240px;
+    padding:30px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+.role-card:nth-child(1){
+    background:linear-gradient(135deg,#e0f2fe,#bfdbfe);
+}
+.role-card:nth-child(2){
+    background:linear-gradient(135deg,#f3e8ff,#e9d5ff);
+}
+.role-card button{
+    margin-top:15px;
+    padding:10px 22px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* ================= SCROLL ANIMATION ================= */
+.animate{
+    opacity:0;
+    transform:translateY(40px);
+    transition:all 0.8s ease;
+}
+.animate.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+/* ================= COMPANY (FIXED LOOP) ================= */
+.company-section{
+    padding:60px 0;
+    background:#e0f2fe;
+    overflow:hidden;
+    text-align:center;
+}
+
+.logo-wrapper{
+    overflow:hidden;
+}
+
+.logo-track{
+    display:flex;
+    gap:40px;
+    animation:scroll 18s linear infinite;
+}
+
+.logo{
+    width:180px;
+    height:120px;
+    background:#f8fafc;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+}
+.logo img{ width:100px; }
+
+/* TRUE CONTINUOUS */
+@keyframes scroll{
+    0%{ transform:translateX(0); }
+    100%{ transform:translateX(-50%); }
+}
+
+/* ================= MODERN BANNER ================= */
+.banner{
+    padding:70px 20px;
+    background:#dbeafe;
+}
+
+.banner-box{
+    max-width:1100px;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    gap:50px;
+    background:white;
+    padding:40px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+
+    /* animation */
+    opacity:0;
+    transform:translateY(40px);
+    animation:fadeUp 1s ease forwards;
+}
+
+@keyframes fadeUp{
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* TEXT */
+.banner-text{
+    flex:1;
+}
+.banner-text h2{
+    font-size:28px;
+    margin-bottom:10px;
+}
+.banner-text p{
+    color:#475569;
+    margin-bottom:20px;
+}
+.banner-text li{
+    margin:10px 0;
+    font-weight:500;
+}
+
+/* IMAGE */
+.banner-img{
+    flex:1;
+}
+.banner-img img{
+    width:100%;
+    border-radius:15px;
+    transition:0.4s;
+}
+.banner-img img:hover{
+    transform:scale(1.05);
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h2>AI Job Portal</h2>
+<a href="/login.html" class="login-btn">Login</a>
+</header>
+
+<section class="hero animate">
+<h1>Find Your Dream Job</h1>
+<p>Explore opportunities from top companies</p>
+</section>
+
+<div class="role-section animate">
+<div class="role-card">
+<h3>User</h3>
+<p>Find jobs easily</p>
+<a href="/register.html?role=USER"><button>Join as User</button></a>
+</div>
+
+<div class="role-card">
+<h3>Recruiter</h3>
+<p>Hire talent</p>
+<a href="/register.html?role=RECRUITER"><button>Join as Recruiter</button></a>
+</div>
+</div>
+
+<section class="company-section animate">
+
+<h3>Top Companies Hiring</h3>
+
+<div class="logo-wrapper">
+<div class="logo-track">
+
+<!-- ORIGINAL -->
+<div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg"></div>
+<div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg"></div>
+<div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg"></div>
+<div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Infosys_logo.svg"></div>
+
+<!-- DUPLICATE -->
+<div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg"></div>
+<div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg"></div>
+<div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg"></div>
+<div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Infosys_logo.svg"></div>
+
+</div>
+</div>
+
+</section>
+
+<section class="banner animate">
+
+<div class="banner-box">
+
+<div class="banner-text">
+<h2>Smart Hiring & Job Search Platform</h2>
+<p>One modern platform for both job seekers and recruiters</p>
+
+<ul>
+<li>✔ AI-powered job matching</li>
+<li>✔ Fast & easy applications</li>
+<li>✔ Recruiter hiring dashboard</li>
+<li>✔ Secure and scalable system</li>
+</ul>
+</div>
+
+<div class="banner-img">
+<img src="https://images.unsplash.com/photo-1492724441997-5dc865305da7">
+</div>
+
+</div>
+
+</section>
+
+<script>
+const elements = document.querySelectorAll('.animate');
+
+window.addEventListener('scroll', () => {
+    elements.forEach(el => {
+        const pos = el.getBoundingClientRect().top;
+        if(pos < window.innerHeight - 100){
+            el.classList.add('show');
+        }
+    });
+});
+</script>
+
+</body>
+</html>

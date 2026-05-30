@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reset Password</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial;
+        display: flex;
+        height: 100vh;
+        background: #0d0d0d;
+        color: white;
+    }
+
+    .left {
+        width: 50%;
+        background: url('https://images.unsplash.com/photo-1518770660439-4636190af475') no-repeat center;
+        background-size: cover;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px;
+    }
+
+    .left h1 {
+        font-size: 45px;
+        color: #f4b400;
+    }
+
+    .left p {
+        color: #ccc;
+    }
+
+    .right {
+        width: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #111;
+    }
+
+    .form-box {
+        width: 360px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        background: #1e1e1e;
+        border: none;
+        color: white;
+        border-radius: 6px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        background: #f4b400;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 6px;
+    }
+
+    .error {
+        color: red;
+        font-size: 14px;
+    }
+</style>
+
+</head>
+
+<body>
+
+<div class="left">
+    <h1>AI Job Portal</h1>
+    <p>Create your new password</p>
+</div>
+
+<div class="right">
+    <div class="form-box">
+
+        <h2>Reset Password</h2>
+
+        <input id="password" type="password" placeholder="New Password">
+        <input id="confirmPassword" type="password" placeholder="Confirm Password">
+
+        <p id="error" class="error"></p>
+
+        <button onclick="resetPassword()">Update Password</button>
+
+    </div>
+</div>
+
+<script>
+
+function resetPassword() {
+
+    let password = document.getElementById("password").value;
+    let confirm = document.getElementById("confirmPassword").value;
+
+    if (password !== confirm) {
+        document.getElementById("error").innerText = "Passwords do not match!";
+        return;
+    }
+
+    let params = new URLSearchParams(window.location.search);
+    let email = params.get("email");
+
+    // 🔥 GET OTP FROM LOCAL STORAGE (VERY IMPORTANT)
+    let otp = localStorage.getItem("otp");
+
+    fetch(`http://localhost:8081/auth/reset-password?email=${email}&otp=${otp}&newPassword=${password}`, {
+        method: "POST"
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+
+        if (data.includes("successful")) {
+            localStorage.removeItem("otp"); // cleanup
+            window.location.href = "login.html";
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Something went wrong");
+    });
+}
+
+</script>
+
+</body>
+</html>

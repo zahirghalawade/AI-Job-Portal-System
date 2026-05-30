@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AI Job Portal - Dashboard</title>
+
+<!-- 🔐 ADDED SECURITY -->
+<script>
+const token_check = localStorage.getItem("token");
+const role_check = localStorage.getItem("role");
+
+if (!token_check || role_check !== "USER") {
+    window.location.href = "login.html";
+}
+</script>
+
+<style>
+body{margin:0;font-family:'Segoe UI';background:linear-gradient(to right,#eef2ff,#f8fafc);}
+.header{background:#2563eb;color:white;padding:15px 30px;display:flex;justify-content:space-between;}
+.nav a{margin-left:20px;color:white;cursor:pointer;padding:6px 12px;border-radius:6px;}
+.nav a:hover{background:white;color:#2563eb;}
+.main{padding:30px;}
+.search-box{text-align:center;margin-bottom:30px;}
+.search-box input{width:40%;padding:12px;border-radius:10px;border:1px solid #ccc;}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,0.08);text-align:center;}
+button{background:#2563eb;color:white;padding:10px;border:none;border-radius:6px;}
+button:disabled{background:gray;}
+.profile{max-width:500px;margin:auto;background:white;padding:20px;border-radius:12px;}
+.profile input{width:100%;margin:10px 0;padding:10px;}
+.profile-img{width:120px;height:120px;border-radius:50%;display:block;margin:auto;margin-bottom:10px;}
+@keyframes popup{
+    from{
+        opacity:0;
+        transform:translateY(20px) scale(0.9);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+.card {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* 🔥 PREMIUM APPLICATION CARDS */
+#applications {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(12px);
+    border-radius: 18px;
+    padding: 20px;
+    text-align: center;
+    transition: 0.4s ease;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    animation: slideUp 0.5s ease;
+}
+
+/* Hover animation */
+.card:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* Progress bar */
+.progress {
+    background: #eee;
+    height: 8px;
+    border-radius: 10px;
+    margin: 12px 0;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(to right,#2563eb,#60a5fa);
+    border-radius: 10px;
+    transition: width 0.6s ease;
+}
+
+/* Animation */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h2>AI Job Portal</h2>
+<div class="nav">
+<a onclick="showDashboard()">Dashboard</a>
+<a onclick="showApplications()">My Applications</a>
+<a onclick="showProfile()">Profile</a>
+<a onclick="logout()">Logout</a>
+
+<!-- 🔔 NOTIFICATION BELL (FINAL FIX) -->
+<span style="margin-left:15px; position:relative; cursor:pointer;" onclick="toggleNotifications()">
+    🔔
+    <span id="notifCount" style="
+        position:absolute;
+        top:-8px;
+        right:-10px;
+        background:red;
+        color:white;
+        border-radius:50%;
+        padding:2px 6px;
+        font-size:11px;
+    ">0</span>
+</span>
+
+</div>
+</div>
+<!-- 🔔 NOTIFICATION BOX -->
+<div id="notifBox" style="
+    display:none;
+    position:absolute;
+    right:20px;
+    top:70px;
+    width:340px;
+    background:white;
+    border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.18);
+    padding:16px;
+    z-index:1000;
+    max-height:420px;
+    overflow-y:auto;
+">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h4 style="margin:0;color:#1e293b;font-size:15px;">🔔 Notifications</h4>
+        <button onclick="markAllRead()" style="
+            background:none;border:1px solid #e2e8f0;
+            color:#64748b;font-size:11px;padding:3px 8px;
+            border-radius:6px;cursor:pointer;
+        ">Mark all read</button>
+    </div>
+    <div id="notifList"></div>
+</div>
+
+<div class="main">
+
+<div class="search-box">
+<input id="search" placeholder="Search jobs..." oninput="filterJobs()">
+</div>
+
+<div id="scoreBox" style="background:#e0f2fe;padding:15px;margin-bottom:20px;border-radius:10px;text-align:center;font-weight:bold;">
+Resume Score: 0/100
+</div>
+
+<div id="dashboardSection">
+
+<h2 id="recTitle">Recommended Jobs</h2>
+<div id="recommended" class="grid"></div>
+
+<h2 id="allJobsTitle">All Jobs</h2>
+<div id="jobs" class="grid"></div>
+
+</div>
+
+<div id="applicationsSection" style="display:none;">
+<h2>My Applications</h2>
+<div id="applications" class="grid"></div>
+</div>
+
+<div id="profileSection" style="display:none;">
+<div class="profile">
+
+<h2>My Profile</h2>
+
+<img id="profileImg" class="profile-img" src="https://via.placeholder.com/120">
+
+<label>Upload Photo</label>
+<input type="file" id="profileFile" onchange="previewImage(event)">
+<button onclick="uploadProfileImage()">Save Photo</button>
+
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="company" placeholder="Company">
+<input id="experience" placeholder="Experience">
+<input id="skills" placeholder="Skills">
+
+<input id="phone" placeholder="Phone (10 digits)">
+
+<label>Upload Resume</label>
+<input type="file" id="resumeFile">
+
+<button onclick="uploadResume()">Upload Resume</button>
+<button onclick="saveProfile()">Save Profile</button>
+
+</div>
+</div>
+
+</div>
+
+<script>
+	if ("Notification" in window) {
+	    Notification.requestPermission();
+	}
+	
+	
+	function markRead(id){
+	fetch(`http://localhost:8081/notifications/read/${id}`,{
+	method:"PUT",
+	headers:{
+	"Authorization":"Bearer " + localStorage.getItem("token")
+	}
+	}).then(()=>{
+	loadNotifications();
+	});
+	}
+
+	function markAllRead(){
+	    fetch(`http://localhost:8081/notifications/${userId}`)
+	    .then(r=>r.json())
+	    .then(data=>{
+	        const unread = data.filter(n=>!n.read);
+	        const promises = unread.map(n =>
+	            fetch(`http://localhost:8081/notifications/read/${n.id}`,{
+	                method:"PUT",
+	                headers:{"Authorization":"Bearer " + token}
+	            })
+	        );
+	        Promise.all(promises).then(()=>loadNotifications());
+	    });
+	}
+	// 🔔 LOAD NOTIFICATIONS
+	function loadNotifications(){
+	fetch(`http://localhost:8081/notifications/${userId}`)
+	.then(res=>res.json())
+	.then(data=>{
+
+	let previousCount = window.prevCount || 0;
+	let currentCount = data.filter(n => !n.read).length;
+
+	// Browser push notification for new unread
+	if(currentCount > previousCount){
+	    let newNotif = data.find(n => !n.read);
+	    if(newNotif && "Notification" in window && Notification.permission === "granted"){
+	        new Notification("🔔 Job Portal Update", {
+	            body: newNotif.message || "You have a new update"
+	        });
+	    }
+	    // Also refresh applications so status updates appear immediately
+	    loadApplications();
+	}
+
+	window.prevCount = currentCount;
+
+	document.getElementById("notifCount").innerText = currentCount > 0 ? currentCount : "0";
+
+	// ── Notification type → icon + color map ──────────────────────────────
+	const typeConfig = {
+	    "APPLICATION_ACCEPTED":          { icon:"✅", color:"#16a34a", bg:"#dcfce7", border:"#16a34a" },
+	    "APPLICATION_REJECTED":          { icon:"❌", color:"#dc2626", bg:"#fee2e2", border:"#dc2626" },
+	    "INTERVIEW_SCHEDULED":           { icon:"📅", color:"#7c3aed", bg:"#ede9fe", border:"#7c3aed" },
+	    "APPLIED":                       { icon:"📨", color:"#2563eb", bg:"#dbeafe", border:"#2563eb" },
+	    "STATUS_UPDATE":                 { icon:"🔄", color:"#0891b2", bg:"#e0f2fe", border:"#0891b2" }
+	};
+
+	let html = "";
+	data.forEach(n=>{
+	    const cfg = typeConfig[n.type] || { icon:"🔔", color:"#2563eb", bg:"#e0f2fe", border:"#2563eb" };
+	    html += `
+	    <div onclick="markRead(${n.id})" style="
+	        background:${n.read ? '#f8fafc' : cfg.bg};
+	        border-left:4px solid ${n.read ? '#e2e8f0' : cfg.border};
+	        border-radius:8px;
+	        padding:10px 12px;
+	        margin-bottom:8px;
+	        cursor:pointer;
+	        transition:0.2s;
+	        opacity:${n.read ? '0.65' : '1'};
+	    "
+	    onmouseover="this.style.transform='scale(1.01)'"
+	    onmouseout="this.style.transform=''">
+	        <div style="display:flex;gap:8px;align-items:flex-start;">
+	            <span style="font-size:16px;flex-shrink:0;">${cfg.icon}</span>
+	            <div>
+	                <p style="margin:0;font-size:13px;font-weight:${n.read ? '400' : '600'};color:#1e293b;">
+	                    ${n.message || "New update"}
+	                </p>
+	                ${!n.read ? `<p style="margin:2px 0 0;font-size:11px;color:${cfg.color};font-weight:600;">Tap to mark as read</p>` : ''}
+	            </div>
+	        </div>
+	    </div>`;
+	});
+
+	document.getElementById("notifList").innerHTML =
+	    data.length === 0
+	        ? `<p style="text-align:center;color:#94a3b8;font-size:13px;padding:10px;">No notifications yet</p>`
+	        : html;
+
+	});
+	}
+
+	
+
+	// 🔔 TOGGLE
+	function toggleNotifications(){
+	const box = document.getElementById("notifBox");
+	box.style.display = box.style.display === "none" ? "block" : "none";
+	}
+
+const token = localStorage.getItem("token");
+const userId = localStorage.getItem("userId");
+
+// 🔥 ADDED: AUTO TOKEN FOR ALL FETCH
+const originalFetch = window.fetch;
+window.fetch = function(url, options = {}) {
+    options.headers = options.headers || {};
+    if (!options.headers["Authorization"]) {
+        options.headers["Authorization"] = "Bearer " + token;
+    }
+    return originalFetch(url, options);
+};
+
+// 🔐 ADDED HELPER (no logic change)
+function authFetch(url, options = {}) {
+    options.headers = options.headers || {};
+    options.headers["Authorization"] = "Bearer " + token;
+    return fetch(url, options);
+}
+
+let allJobs = [];
+let appliedJobs = new Set();
+
+// 🔥 AUTO FILL PROFILE
+function loadUserProfile(){
+
+	const userId = localStorage.getItem("userId");
+
+	if(!userId){
+	    alert("User not logged in");
+	    window.location.href = "login.html";
+	    return;
+	}
+
+	fetch(`http://localhost:8081/user/profile/${userId}`)
+.then(res=>res.json())
+.then(user=>{
+
+if(!user) return;
+
+document.getElementById("name").value = user.name || "";
+document.getElementById("email").value = user.email || "";
+document.getElementById("company").value = user.company || "";
+document.getElementById("experience").value = user.experience || "";
+document.getElementById("skills").value = user.skills || "";
+document.getElementById("phone").value = user.phone || "";
+
+if(user.profileImage){
+document.getElementById("profileImg").src = "http://localhost:8081" + user.profileImage;
+}
+
+});
+}
+
+// ================= SCORE =================
+function loadScore(){
+fetch(`http://localhost:8081/ai/score/${userId}`)
+.then(r=>r.json())
+.then(d=>{
+document.getElementById("scoreBox").innerText =
+"Resume Score: " + (d.score || 0) + "/100";
+});
+}
+
+// ================= LOAD JOBS =================
+function loadJobs(){
+fetch("http://localhost:8081/jobs")
+.then(r=>r.json())
+.then(data=>{
+    allJobs = data || [];
+
+    loadApplications();   // 🔥 FIRST load applied jobs
+});
+}
+
+// ================= LOAD APPLICATIONS =================
+function loadApplications(){
+	fetch(`http://localhost:8081/applications/with-job/${userId}`, {
+	    headers: {
+	        Authorization: "Bearer " + token
+	    }
+	})
+.then(r=>r.json())
+.then(apps=>{
+
+    appliedJobs.clear();
+
+    if(!apps || apps.length === 0){
+        document.getElementById("applications").innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:50px;color:#64748b;">
+            <div style="font-size:48px;margin-bottom:12px;">📋</div>
+            <h3 style="margin:0 0 8px;">No Applications Yet</h3>
+            <p style="margin:0;">Apply for jobs to see your applications here.</p>
+        </div>`;
+        renderJobs(allJobs);
+        renderRecommended(allJobs.slice(0,3));
+        return;
+    }
+
+    let html = "";
+
+	(apps || []).forEach(a => {
+
+	    if (a.jobId) appliedJobs.add(a.jobId);
+	    else if (a.job && a.job.id) appliedJobs.add(a.job.id);
+
+        // ── Status config ──────────────────────────────────────────────────
+        const statusConfig = {
+            "APPLIED":              { color:"#2563eb", bg:"#dbeafe", icon:"📨", label:"Applied" },
+            "ACCEPTED":             { color:"#16a34a", bg:"#dcfce7", icon:"✅", label:"Accepted" },
+            "REJECTED":             { color:"#dc2626", bg:"#fee2e2", icon:"❌", label:"Rejected" },
+            "INTERVIEW_SCHEDULED":  { color:"#7c3aed", bg:"#ede9fe", icon:"📅", label:"Interview Scheduled" },
+            "SELECTED":             { color:"#16a34a", bg:"#dcfce7", icon:"🏆", label:"Selected" }
+        };
+        const sc = statusConfig[a.status] || { color:"#475569", bg:"#f1f5f9", icon:"📋", label: a.status };
+
+        const score = a.matchScore || 0;
+        const barColor = score >= 75 ? '#16a34a' : score >= 40 ? '#d97706' : '#dc2626';
+
+        // ── Interview block (only when scheduled) ─────────────────────────
+        let interviewBlock = "";
+        if(a.status === "INTERVIEW_SCHEDULED" && a.interviewDateTime){
+            interviewBlock = `
+            <div style="
+                background:#fef9c3;
+                border:1px solid #fde047;
+                border-radius:10px;
+                padding:12px;
+                margin:12px 0;
+                text-align:left;
+            ">
+                <p style="margin:0 0 6px;font-weight:700;color:#854d0e;font-size:13px;">📅 Interview Details</p>
+                <p style="margin:2px 0;font-size:12px;color:#713f12;">🕐 ${a.interviewDateTime}</p>
+                ${a.interviewLocation ? `<p style="margin:2px 0;font-size:12px;color:#713f12;">📍 ${a.interviewLocation}</p>` : ""}
+                ${a.interviewMessage  ? `<p style="margin:2px 0;font-size:12px;color:#713f12;">💬 ${a.interviewMessage}</p>` : ""}
+            </div>`;
+        }
+
+        // ── Accepted congratulations banner ───────────────────────────────
+        let acceptedBanner = "";
+        if(a.status === "ACCEPTED"){
+            acceptedBanner = `
+            <div style="
+                background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+                border-radius:10px;
+                padding:10px;
+                margin:10px 0;
+                font-size:13px;
+                color:#166534;
+                font-weight:600;
+            ">🎉 Congratulations! The recruiter has accepted your application.</div>`;
+        }
+
+        // ── Rejected message ──────────────────────────────────────────────
+        let rejectedBanner = "";
+        if(a.status === "REJECTED"){
+            rejectedBanner = `
+            <div style="
+                background:#fff1f2;
+                border-radius:10px;
+                padding:10px;
+                margin:10px 0;
+                font-size:12px;
+                color:#9f1239;
+            ">Your application was not shortlisted this time. Keep applying!</div>`;
+        }
+
+		html += `
+		<div class="card" style="
+		    border-top:4px solid ${sc.color};
+		    text-align:left;
+		    padding:18px;
+		">
+		    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+		        <div>
+		            <h3 style="margin:0;font-size:16px;color:#1e293b;">${a.job?.title || a.jobTitle || "Job"}</h3>
+		            <p style="margin:3px 0 0;color:#64748b;font-size:13px;">🏢 ${a.job?.company || a.company || ""}</p>
+		        </div>
+		        <span style="
+		            background:${sc.bg};
+		            color:${sc.color};
+		            padding:4px 10px;
+		            border-radius:999px;
+		            font-size:12px;
+		            font-weight:700;
+		            white-space:nowrap;
+		        ">${sc.icon} ${sc.label}</span>
+		    </div>
+
+		    ${acceptedBanner}
+		    ${rejectedBanner}
+		    ${interviewBlock}
+
+		    <div style="margin:10px 0 4px;">
+		        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+		            <span style="color:#64748b;">AI Match Score</span>
+		            <span style="font-weight:700;color:${barColor};">${score}%</span>
+		        </div>
+		        <div style="background:#e2e8f0;border-radius:999px;height:6px;">
+		            <div style="width:${score}%;background:${barColor};height:6px;border-radius:999px;transition:width 0.6s;"></div>
+		        </div>
+		    </div>
+
+		    <a href="http://localhost:8081/applications/download/${a.id}" target="_blank"
+		       style="font-size:12px;color:#2563eb;text-decoration:none;">📄 View Resume</a>
+		</div>
+		`;
+	});
+
+    document.getElementById("applications").innerHTML = html;
+
+    renderJobs(allJobs);
+    renderRecommended(allJobs.slice(0,3));
+});
+}
+
+// ================= RENDER JOBS =================
+function renderJobs(data){
+let html="";
+data.forEach(j=>{
+let applied = appliedJobs.has(j.id);
+
+html+=`
+<div class="card">
+<h3>${j.title}</h3>
+<p>${j.company}</p>
+
+<p id="match-${j.id}">Loading match...</p>
+
+<input type="file" id="file-${j.id}">
+
+<button id="btn-${j.id}" ${applied?"disabled":""}
+onclick="applyJob(${j.id})">
+${applied?"Applied":"Apply"}
+</button>
+</div>`;
+});
+
+document.getElementById("jobs").innerHTML = html;
+
+data.forEach(j=>{
+fetch(`http://localhost:8081/ai/match/${userId}/${j.id}`)
+.then(r=>r.json())
+.then(m=>{
+if(m.success){
+let el=document.getElementById("match-"+j.id);
+if(el) el.innerText="Match: "+m.match+"%";
+}
+});
+});
+}
+
+// ================= RECOMMENDED =================
+function renderRecommended(data){
+let html="";
+data.forEach(j=>{
+html+=`
+<div class="card">
+<h3>${j.title}</h3>
+<p>${j.company}</p>
+
+<p id="rec-match-${j.id}">Loading match...</p>
+
+<input type="file" id="rec-file-${j.id}">
+
+<button 
+id="rec-btn-${j.id}" 
+${appliedJobs.has(j.id) ? "disabled" : ""} 
+onclick="applyRecommended(${j.id})">
+${appliedJobs.has(j.id) ? "Applied" : "Apply"}
+</button>
+
+</div>`;
+});
+
+document.getElementById("recommended").innerHTML = html;
+
+data.forEach(j=>{
+fetch(`http://localhost:8081/ai/match/${userId}/${j.id}`)
+.then(r=>r.json())
+.then(m=>{
+if(m.success){
+let el=document.getElementById("rec-match-"+j.id);
+if(el) el.innerText="Match: "+m.match+"%";
+}
+});
+});
+}
+
+// ================= APPLY =================
+function applyJob(id){
+
+let file = document.getElementById("file-"+id).files[0];
+if(!file){ alert("Upload resume first"); return; }
+
+let fd = new FormData();
+
+fd.append("file", file);
+fd.append("userId", userId);   // ✅ HERE
+fd.append("jobId", id);        // ✅ HERE
+
+fetch(`http://localhost:8081/applications/apply-with-resume/${id}`,{
+method:"POST",
+headers:{Authorization:"Bearer "+token},
+body:fd
+})
+.then(()=>{
+alert("Applied successfully");
+
+appliedJobs.add(id);   // 🔥 ADD
+renderJobs(allJobs);   // 🔥 ADD
+
+});
+} 
+// ================= APPLY RECOMMENDED =================
+function applyRecommended(id){
+let file = document.getElementById("rec-file-"+id).files[0];
+if(!file){ alert("Upload resume first"); return; }
+
+let fd=new FormData();
+fd.append("file",file);
+fd.append("userId", userId);
+fd.append("jobId", id);
+
+fetch(`http://localhost:8081/applications/apply-with-resume/${id}`,{
+method:"POST",
+headers:{Authorization:"Bearer "+token},
+body:fd
+}).then(()=>{
+    alert("Applied successfully");
+
+    appliedJobs.add(id);
+
+    renderJobs(allJobs);              // refresh all jobs
+    renderRecommended(allJobs.slice(0,3));  // 🔥 ADD THIS LINE
+});
+}
+
+// ================= PROFILE =================
+function previewImage(e){
+document.getElementById("profileImg").src =
+URL.createObjectURL(e.target.files[0]);
+}
+
+// ================= RESUME =================
+function uploadResume(){
+let file=document.getElementById("resumeFile").files[0];
+if(!file){ alert("Select resume"); return; }
+
+let fd=new FormData();
+fd.append("userId",userId);
+fd.append("file",file);
+
+fetch("http://localhost:8081/resume/upload",{method:"POST",body:fd})
+.then(r=>r.json())
+.then(d=>{
+if(d.success){
+fetch(`http://localhost:8081/resume/analyze?userId=${userId}`,{method:"POST"})
+.then(r=>r.json())
+.then(a=>{
+document.getElementById("skills").value=a.skills;
+alert("Skills extracted");
+loadScore();
+});
+}
+});
+}
+
+// ================= SAVE PROFILE =================
+function saveProfile(){
+
+const phone = document.getElementById("phone").value.trim();
+const email = document.getElementById("email").value.trim().toLowerCase();
+
+if(email && !email.endsWith("@gmail.com")){
+alert("Email must end with @gmail.com");
+return;
+}
+
+if(phone && !/^\d{10}$/.test(phone)){
+alert("Phone number must be exactly 10 digits");
+return;
+}
+
+const userId = localStorage.getItem("userId");
+
+fetch(`http://localhost:8081/user/profile/${userId}`,{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+name: document.getElementById("name").value,
+company: document.getElementById("company").value,
+experience: document.getElementById("experience").value,
+skills: document.getElementById("skills").value,
+email:email,
+phone:phone
+})
+
+}).then(()=>{
+    alert("Profile saved to database");
+    loadUserProfile(); // 🔥 refresh data
+});
+}
+
+// ================= NAV =================
+function showDashboard(){
+dashboardSection.style.display="block";
+applicationsSection.style.display="none";
+profileSection.style.display="none";
+scoreBox.style.display="block";
+document.querySelector(".search-box").style.display="block";
+}
+
+function showApplications(){
+dashboardSection.style.display="none";
+applicationsSection.style.display="block";
+profileSection.style.display="none";
+scoreBox.style.display="none";
+document.querySelector(".search-box").style.display="block";
+}
+
+function showProfile(){
+dashboardSection.style.display="none";
+applicationsSection.style.display="none";
+profileSection.style.display="block";
+scoreBox.style.display="none";
+document.querySelector(".search-box").style.display="none";
+
+loadUserProfile();
+}
+
+// ================= SEARCH =================
+function filterJobs(){
+
+let k = document.getElementById("search").value.toLowerCase().trim();
+
+let filtered = allJobs.filter(j =>
+(j.title||"").toLowerCase().includes(k) ||
+(j.company||"").toLowerCase().includes(k)
+);
+
+const jobsDiv = document.getElementById("jobs");
+const recDiv = document.getElementById("recommended");
+const recTitle = document.getElementById("recTitle");
+const allTitle = document.getElementById("allJobsTitle");
+
+// 🔴 NO JOBS FOUND
+if(filtered.length === 0){
+
+recDiv.style.display = "none";
+recTitle.style.display = "none";
+allTitle.style.display = "none";
+
+jobsDiv.innerHTML = `
+<div style="
+display:flex;
+justify-content:center;
+align-items:center;
+width:100%;
+grid-column:1/-1;
+height:250px;
+">
+
+<div style="
+background:white;
+padding:25px 40px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+font-weight:bold;
+font-size:18px;
+display:flex;
+align-items:center;
+gap:10px;
+animation:popup 0.4s ease;
+">
+
+<span style="color:red;font-size:20px;">🚫</span>
+No Jobs Found
+
+</div>
+</div>`;
+
+return;
+}
+
+// 🟢 JOBS FOUND
+recDiv.style.display = "grid";
+recTitle.style.display = "block";
+allTitle.style.display = "block";
+
+renderJobs(filtered);
+
+}
+// ================= LOGOUT =================
+function logout(){
+localStorage.clear();
+location.href="login.html";
+}
+
+// INIT
+loadScore();
+loadJobs();
+loadNotifications(); // 🔥 ADD THIS LINE
+setInterval(loadNotifications, 5000);
+function uploadProfileImage(){
+
+const file = document.getElementById("profileFile").files[0];
+
+
+if(!file){
+    alert("Select image first");
+    return;
+}
+
+const userId = localStorage.getItem("userId");
+
+const formData = new FormData();
+formData.append("file", file);
+
+fetch(`http://localhost:8081/user/upload-profile/${userId}`,{
+    method:"POST",
+    body: formData
+})
+.then(res => res.text())
+.then(data=>{
+    alert(data);
+    loadUserProfile(); // 🔥 reload image
+})
+.catch(err=>{
+    console.error(err);
+    alert("Upload failed");
+});
+}
+
+</script>
+
+</body>
+</html>

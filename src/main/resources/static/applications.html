@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>My Applications – AI Job Portal</title>
+
+<script>
+// Auth guard
+const _token = localStorage.getItem("token");
+const _role  = localStorage.getItem("role");
+if(!_token || _role !== "USER") window.location.href = "login.html";
+</script>
+
+<style>
+*{ box-sizing:border-box; }
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#eef2ff 0%,#f8fafc 100%);
+    min-height:100vh;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+.header{
+    background:#2563eb;
+    color:white;
+    padding:14px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:sticky;
+    top:0;
+    z-index:100;
+    box-shadow:0 2px 12px rgba(37,99,235,0.3);
+}
+.header h2{ margin:0;font-size:18px; }
+.nav{ display:flex;align-items:center;gap:6px; }
+.nav a{
+    color:white;
+    text-decoration:none;
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:14px;
+    cursor:pointer;
+    transition:background 0.2s;
+}
+.nav a:hover{ background:rgba(255,255,255,0.2); }
+
+/* ── Notification bell ───────────────────────────────────────────────── */
+.bell-wrap{
+    position:relative;
+    cursor:pointer;
+    padding:6px 10px;
+    border-radius:8px;
+    transition:background 0.2s;
+}
+.bell-wrap:hover{ background:rgba(255,255,255,0.2); }
+#notifCount{
+    position:absolute;
+    top:-4px;right:-4px;
+    background:#ef4444;
+    color:white;
+    border-radius:50%;
+    min-width:18px;height:18px;
+    font-size:10px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    padding:0 3px;
+}
+#notifBox{
+    display:none;
+    position:fixed;
+    right:20px;top:70px;
+    width:340px;
+    background:white;
+    border-radius:16px;
+    box-shadow:0 12px 40px rgba(0,0,0,0.18);
+    padding:16px;
+    z-index:9999;
+    max-height:440px;
+    overflow-y:auto;
+}
+#notifBox h4{ margin:0 0 12px;font-size:15px;color:#1e293b; }
+
+/* ── Main layout ─────────────────────────────────────────────────────── */
+.main{ padding:30px;max-width:1100px;margin:auto; }
+
+.page-title{
+    font-size:22px;
+    font-weight:700;
+    color:#1e293b;
+    margin:0 0 6px;
+}
+.page-sub{
+    color:#64748b;
+    font-size:14px;
+    margin:0 0 24px;
+}
+
+/* ── Stats bar ───────────────────────────────────────────────────────── */
+.stats{
+    display:flex;
+    gap:14px;
+    margin-bottom:28px;
+    flex-wrap:wrap;
+}
+.stat{
+    flex:1;min-width:130px;
+    background:white;
+    border-radius:14px;
+    padding:16px 20px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.06);
+    text-align:center;
+}
+.stat .num{ font-size:28px;font-weight:800;margin:0; }
+.stat .lbl{ font-size:12px;color:#64748b;margin:4px 0 0; }
+
+/* ── Application cards grid ──────────────────────────────────────────── */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:20px;
+}
+
+.app-card{
+    background:white;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.07);
+    transition:transform 0.2s,box-shadow 0.2s;
+    animation:fadeUp 0.4s ease both;
+}
+.app-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 30px rgba(0,0,0,0.12);
+}
+@keyframes fadeUp{
+    from{opacity:0;transform:translateY(20px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+/* ── Status badge ────────────────────────────────────────────────────── */
+.badge{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+}
+
+/* ── Progress bar ────────────────────────────────────────────────────── */
+.bar-wrap{
+    background:#e2e8f0;
+    border-radius:999px;
+    height:6px;
+    margin:4px 0;
+}
+.bar-fill{
+    height:6px;
+    border-radius:999px;
+    transition:width 0.8s ease;
+}
+
+/* ── Interview box ───────────────────────────────────────────────────── */
+.interview-box{
+    background:#fef9c3;
+    border:1px solid #fde047;
+    border-radius:10px;
+    padding:12px;
+    margin:12px 0;
+    font-size:13px;
+}
+.interview-box .ib-title{
+    font-weight:700;
+    color:#854d0e;
+    margin:0 0 6px;
+}
+.interview-box p{ margin:2px 0;color:#713f12; }
+
+/* ── Banners ─────────────────────────────────────────────────────────── */
+.banner-accept{
+    background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+    border-radius:10px;
+    padding:10px 12px;
+    margin:10px 0;
+    font-size:13px;
+    color:#166534;
+    font-weight:600;
+}
+.banner-reject{
+    background:#fff1f2;
+    border-radius:10px;
+    padding:10px 12px;
+    margin:10px 0;
+    font-size:12px;
+    color:#9f1239;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────── */
+.empty{
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 20px;
+    color:#64748b;
+}
+.empty .emoji{ font-size:52px;margin-bottom:12px; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────── -->
+<div class="header">
+    <h2>📋 My Applications</h2>
+    <div class="nav">
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="jobs.html">💼 Jobs</a>
+        <a href="profile.html">👤 Profile</a>
+        <a onclick="logout()">🚪 Logout</a>
+
+        <!-- Notification bell -->
+        <div class="bell-wrap" onclick="toggleNotifications()">
+            🔔
+            <span id="notifCount">0</span>
+        </div>
+    </div>
+</div>
+
+<!-- ── Notification dropdown ───────────────────────────────────────────── -->
+<div id="notifBox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h4>🔔 Notifications</h4>
+        <button onclick="markAllRead()" style="
+            background:none;border:1px solid #e2e8f0;
+            color:#64748b;font-size:11px;padding:3px 8px;
+            border-radius:6px;cursor:pointer;
+        ">Mark all read</button>
+    </div>
+    <div id="notifList"></div>
+</div>
+
+<!-- ── Main ────────────────────────────────────────────────────────────── -->
+<div class="main">
+
+    <p class="page-title">My Applications</p>
+    <p class="page-sub">Track the status of every job you've applied for — including interview schedules and recruiter decisions.</p>
+
+    <!-- Stats bar -->
+    <div class="stats">
+        <div class="stat">
+            <p class="num" id="statTotal" style="color:#2563eb;">0</p>
+            <p class="lbl">Total Applied</p>
+        </div>
+        <div class="stat">
+            <p class="num" id="statAccepted" style="color:#16a34a;">0</p>
+            <p class="lbl">Accepted</p>
+        </div>
+        <div class="stat">
+            <p class="num" id="statInterview" style="color:#7c3aed;">0</p>
+            <p class="lbl">Interviews</p>
+        </div>
+        <div class="stat">
+            <p class="num" id="statRejected" style="color:#dc2626;">0</p>
+            <p class="lbl">Rejected</p>
+        </div>
+        <div class="stat">
+            <p class="num" id="statPending" style="color:#d97706;">0</p>
+            <p class="lbl">Pending</p>
+        </div>
+    </div>
+
+    <!-- Application cards -->
+    <div class="grid" id="appGrid">
+        <div class="empty">
+            <div class="emoji">⏳</div>
+            <p>Loading your applications…</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const token  = localStorage.getItem("token");
+const userId = localStorage.getItem("userId");
+
+// ── Status config ─────────────────────────────────────────────────────────
+const STATUS = {
+    "APPLIED":             { color:"#2563eb", bg:"#dbeafe", icon:"📨", label:"Applied" },
+    "ACCEPTED":            { color:"#16a34a", bg:"#dcfce7", icon:"✅", label:"Accepted" },
+    "REJECTED":            { color:"#dc2626", bg:"#fee2e2", icon:"❌", label:"Rejected" },
+    "INTERVIEW_SCHEDULED": { color:"#7c3aed", bg:"#ede9fe", icon:"📅", label:"Interview Scheduled" },
+    "SELECTED":            { color:"#16a34a", bg:"#dcfce7", icon:"🏆", label:"Selected" }
+};
+
+// ── Notification type config ──────────────────────────────────────────────
+const NOTIF = {
+    "APPLICATION_ACCEPTED":  { icon:"✅", color:"#16a34a", bg:"#dcfce7", border:"#16a34a" },
+    "APPLICATION_REJECTED":  { icon:"❌", color:"#dc2626", bg:"#fee2e2", border:"#dc2626" },
+    "INTERVIEW_SCHEDULED":   { icon:"📅", color:"#7c3aed", bg:"#ede9fe", border:"#7c3aed" },
+    "APPLIED":               { icon:"📨", color:"#2563eb", bg:"#dbeafe", border:"#2563eb" },
+    "STATUS_UPDATE":         { icon:"🔄", color:"#0891b2", bg:"#e0f2fe", border:"#0891b2" }
+};
+
+// ── Load applications ─────────────────────────────────────────────────────
+function loadApplications(){
+    fetch(`http://localhost:8081/applications/with-job/${userId}`, {
+        headers:{ "Authorization":"Bearer " + token }
+    })
+    .then(r => r.json())
+    .then(apps => {
+
+        const grid = document.getElementById("appGrid");
+
+        if(!apps || apps.length === 0){
+            grid.innerHTML = `
+            <div class="empty">
+                <div class="emoji">📋</div>
+                <h3 style="margin:0 0 8px;">No Applications Yet</h3>
+                <p>Go to <a href="dashboard.html" style="color:#2563eb;">Dashboard</a> and apply for jobs.</p>
+            </div>`;
+            return;
+        }
+
+        // Update stats
+        document.getElementById("statTotal").innerText    = apps.length;
+        document.getElementById("statAccepted").innerText = apps.filter(a=>a.status==="ACCEPTED"||a.status==="SELECTED").length;
+        document.getElementById("statInterview").innerText= apps.filter(a=>a.status==="INTERVIEW_SCHEDULED").length;
+        document.getElementById("statRejected").innerText = apps.filter(a=>a.status==="REJECTED").length;
+        document.getElementById("statPending").innerText  = apps.filter(a=>a.status==="APPLIED").length;
+
+        let html = "";
+
+        apps.forEach((a, idx) => {
+            const sc = STATUS[a.status] || { color:"#475569", bg:"#f1f5f9", icon:"📋", label:a.status };
+            const score = a.matchScore || 0;
+            const barColor = score >= 75 ? '#16a34a' : score >= 40 ? '#d97706' : '#dc2626';
+
+            // ── Interview block ────────────────────────────────────────────
+            let interviewBlock = "";
+            if(a.status === "INTERVIEW_SCHEDULED" && a.interviewDateTime){
+                interviewBlock = `
+                <div class="interview-box">
+                    <p class="ib-title">📅 Interview Scheduled</p>
+                    <p>🕐 <strong>${a.interviewDateTime}</strong></p>
+                    ${a.interviewLocation ? `<p>📍 ${a.interviewLocation}</p>` : ""}
+                    ${a.interviewMessage  ? `<p>💬 ${a.interviewMessage}</p>`  : ""}
+                </div>`;
+            }
+
+            // ── Status banners ─────────────────────────────────────────────
+            let banner = "";
+            if(a.status === "ACCEPTED"){
+                banner = `<div class="banner-accept">🎉 Congratulations! Your application has been accepted. The recruiter will contact you soon.</div>`;
+            } else if(a.status === "REJECTED"){
+                banner = `<div class="banner-reject">Your application was not shortlisted this time. Don't give up — keep applying!</div>`;
+            }
+
+            html += `
+            <div class="app-card" style="border-top:4px solid ${sc.color};animation-delay:${idx * 0.06}s">
+
+                <!-- Header row -->
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                    <div style="flex:1;min-width:0;">
+                        <h3 style="margin:0;font-size:16px;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                            ${a.jobTitle || a.job?.title || "Job"}
+                        </h3>
+                        <p style="margin:3px 0 0;color:#64748b;font-size:13px;">
+                            🏢 ${a.company || a.job?.company || ""}
+                            ${a.location || a.job?.location ? ` &nbsp;📍 ${a.location || a.job?.location}` : ""}
+                        </p>
+                    </div>
+                    <span class="badge" style="background:${sc.bg};color:${sc.color};margin-left:8px;flex-shrink:0;">
+                        ${sc.icon} ${sc.label}
+                    </span>
+                </div>
+
+                ${banner}
+                ${interviewBlock}
+
+                <!-- Match score -->
+                <div style="margin:12px 0 8px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                        <span style="color:#64748b;font-weight:600;">AI Match Score</span>
+                        <span style="font-weight:700;color:${barColor};">${score}%</span>
+                    </div>
+                    <div class="bar-wrap">
+                        <div class="bar-fill" style="width:${score}%;background:${barColor};"></div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                    <a href="http://localhost:8081/applications/download/${a.id}" target="_blank"
+                       style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600;">
+                        📄 View Resume
+                    </a>
+                    <span style="font-size:11px;color:#94a3b8;">App #${a.id}</span>
+                </div>
+
+            </div>`;
+        });
+
+        grid.innerHTML = html;
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById("appGrid").innerHTML = `
+        <div class="empty">
+            <div class="emoji">⚠️</div>
+            <p>Could not load applications. Please try again.</p>
+        </div>`;
+    });
+}
+
+// ── Notifications ─────────────────────────────────────────────────────────
+function loadNotifications(){
+    fetch(`http://localhost:8081/notifications/${userId}`, {
+        headers:{ "Authorization":"Bearer " + token }
+    })
+    .then(r => r.json())
+    .then(data => {
+        const unread = data.filter(n => !n.read).length;
+        const prevCount = window._prevNotifCount || 0;
+
+        document.getElementById("notifCount").innerText = unread > 0 ? unread : "0";
+
+        // If new status-change notification arrived, refresh applications too
+        if(unread > prevCount){
+            const hasStatusChange = data.some(n =>
+                !n.read && ["APPLICATION_ACCEPTED","APPLICATION_REJECTED","INTERVIEW_SCHEDULED"].includes(n.type)
+            );
+            if(hasStatusChange) loadApplications();
+
+            // Browser push
+            if("Notification" in window && Notification.permission === "granted"){
+                const newest = data.find(n => !n.read);
+                if(newest) new Notification("🔔 Job Portal Update", { body: newest.message });
+            }
+        }
+        window._prevNotifCount = unread;
+
+        let html = "";
+        data.forEach(n => {
+            const cfg = NOTIF[n.type] || { icon:"🔔", color:"#2563eb", bg:"#e0f2fe", border:"#2563eb" };
+            html += `
+            <div onclick="markRead(${n.id})" style="
+                background:${n.read ? '#f8fafc' : cfg.bg};
+                border-left:4px solid ${n.read ? '#e2e8f0' : cfg.border};
+                border-radius:8px;
+                padding:10px 12px;
+                margin-bottom:8px;
+                cursor:pointer;
+                opacity:${n.read ? '0.6' : '1'};
+                transition:0.2s;
+            "
+            onmouseover="this.style.transform='scale(1.01)'"
+            onmouseout="this.style.transform=''">
+                <div style="display:flex;gap:8px;align-items:flex-start;">
+                    <span style="font-size:16px;flex-shrink:0;">${cfg.icon}</span>
+                    <div>
+                        <p style="margin:0;font-size:13px;font-weight:${n.read ? '400' : '600'};color:#1e293b;">
+                            ${n.message || "New update"}
+                        </p>
+                        ${!n.read ? `<p style="margin:2px 0 0;font-size:11px;color:${cfg.color};">Tap to mark as read</p>` : ""}
+                    </div>
+                </div>
+            </div>`;
+        });
+
+        document.getElementById("notifList").innerHTML = data.length === 0
+            ? `<p style="text-align:center;color:#94a3b8;font-size:13px;padding:10px;">No notifications yet</p>`
+            : html;
+    })
+    .catch(err => console.error("Notification error:", err));
+}
+
+function markRead(id){
+    fetch(`http://localhost:8081/notifications/read/${id}`, {
+        method:"PUT",
+        headers:{ "Authorization":"Bearer " + token }
+    }).then(() => loadNotifications());
+}
+
+function markAllRead(){
+    fetch(`http://localhost:8081/notifications/${userId}`, {
+        headers:{ "Authorization":"Bearer " + token }
+    })
+    .then(r => r.json())
+    .then(data => {
+        const promises = data.filter(n => !n.read).map(n =>
+            fetch(`http://localhost:8081/notifications/read/${n.id}`, {
+                method:"PUT",
+                headers:{ "Authorization":"Bearer " + token }
+            })
+        );
+        Promise.all(promises).then(() => loadNotifications());
+    });
+}
+
+function toggleNotifications(){
+    const box = document.getElementById("notifBox");
+    box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+// Close notification box when clicking outside
+document.addEventListener("click", e => {
+    const box = document.getElementById("notifBox");
+    const bell = document.querySelector(".bell-wrap");
+    if(box.style.display === "block" && !box.contains(e.target) && !bell.contains(e.target)){
+        box.style.display = "none";
+    }
+});
+
+function logout(){
+    localStorage.clear();
+    location.href = "login.html";
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+if("Notification" in window) Notification.requestPermission();
+
+loadApplications();
+loadNotifications();
+
+// Poll every 8 seconds for real-time updates
+setInterval(() => {
+    loadNotifications();
+}, 8000);
+</script>
+</body>
+</html>

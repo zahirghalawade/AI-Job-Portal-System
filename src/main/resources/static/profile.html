@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile – AI Job Portal</title>
+
+<script>
+const _t = localStorage.getItem("token");
+const _r = localStorage.getItem("role");
+if(!_t || _r !== "USER") window.location.href = "login.html";
+</script>
+
+<style>
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+body{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    background:linear-gradient(135deg,#eef2ff 0%,#f0f9ff 50%,#f8fafc 100%);
+    min-height:100vh;
+    color:#1e293b;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+.header{
+    background:linear-gradient(90deg,#1e40af,#2563eb);
+    padding:0 30px;
+    height:64px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 2px 16px rgba(37,99,235,0.25);
+    position:sticky;top:0;z-index:100;
+}
+.header-brand{
+    display:flex;align-items:center;gap:10px;
+    font-size:18px;font-weight:800;color:white;
+    text-decoration:none;
+}
+.header-brand .hb-icon{
+    width:36px;height:36px;
+    background:rgba(255,255,255,0.2);
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+}
+.nav{ display:flex;align-items:center;gap:4px; }
+.nav a{
+    color:rgba(255,255,255,0.85);
+    text-decoration:none;
+    padding:7px 14px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:500;
+    transition:background 0.2s,color 0.2s;
+}
+.nav a:hover{ background:rgba(255,255,255,0.15);color:white; }
+.nav a.active{ background:rgba(255,255,255,0.2);color:white; }
+
+/* ── Page layout ─────────────────────────────────────────────────────── */
+.page{ max-width:960px;margin:36px auto;padding:0 20px 60px; }
+
+.page-title{
+    font-size:24px;font-weight:800;color:#1e293b;margin-bottom:4px;
+}
+.page-sub{ color:#64748b;font-size:14px;margin-bottom:28px; }
+
+/* ── Two-column grid ─────────────────────────────────────────────────── */
+.layout{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    gap:24px;
+    align-items:start;
+}
+
+/* ── Left: avatar card ───────────────────────────────────────────────── */
+.avatar-card{
+    background:white;
+    border-radius:20px;
+    padding:28px 20px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.07);
+    text-align:center;
+    position:sticky;top:88px;
+}
+.avatar-wrap{
+    position:relative;
+    display:inline-block;
+    margin-bottom:16px;
+}
+.avatar-wrap img{
+    width:110px;height:110px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid #e0e7ff;
+    box-shadow:0 8px 24px rgba(37,99,235,0.15);
+}
+.avatar-edit-btn{
+    position:absolute;
+    bottom:4px;right:4px;
+    width:30px;height:30px;
+    background:#2563eb;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:13px;
+    box-shadow:0 2px 8px rgba(37,99,235,0.4);
+    transition:background 0.2s;
+}
+.avatar-edit-btn:hover{ background:#1d4ed8; }
+#profileFileInput{ display:none; }
+
+.avatar-name{
+    font-size:18px;font-weight:700;color:#1e293b;margin-bottom:4px;
+}
+.avatar-email{
+    font-size:13px;color:#64748b;margin-bottom:16px;
+    word-break:break-all;
+}
+
+.score-ring{
+    background:linear-gradient(135deg,#eff6ff,#dbeafe);
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:16px;
+}
+.score-ring .sr-label{
+    font-size:11px;color:#64748b;text-transform:uppercase;
+    letter-spacing:.5px;font-weight:600;margin-bottom:6px;
+}
+.score-ring .sr-value{
+    font-size:32px;font-weight:800;color:#2563eb;line-height:1;
+}
+.score-ring .sr-sub{
+    font-size:12px;color:#64748b;margin-top:3px;
+}
+.score-bar-wrap{
+    background:#e2e8f0;border-radius:999px;height:6px;margin-top:8px;
+}
+.score-bar-fill{
+    height:6px;border-radius:999px;
+    background:linear-gradient(90deg,#2563eb,#60a5fa);
+    transition:width 0.8s ease;
+}
+
+.quick-links{ display:flex;flex-direction:column;gap:8px; }
+.ql-btn{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:13px;font-weight:600;
+    text-decoration:none;
+    transition:background 0.2s;
+    color:#374151;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+}
+.ql-btn:hover{ background:#eff6ff;border-color:#bfdbfe;color:#2563eb; }
+.ql-btn .ql-icon{ font-size:16px; }
+
+/* ── Right: form sections ────────────────────────────────────────────── */
+.form-section{
+    background:white;
+    border-radius:20px;
+    padding:28px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.07);
+    margin-bottom:20px;
+}
+.fs-header{
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:22px;
+    padding-bottom:16px;
+    border-bottom:1px solid #f1f5f9;
+}
+.fs-header .fs-icon{
+    width:38px;height:38px;
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    flex-shrink:0;
+}
+.fs-header h3{ font-size:16px;font-weight:700;color:#1e293b;margin:0; }
+.fs-header p{ font-size:12px;color:#64748b;margin:2px 0 0; }
+
+/* ── Form fields ─────────────────────────────────────────────────────── */
+.form-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-bottom:16px;
+}
+.form-row.single{ grid-template-columns:1fr; }
+
+.field label{
+    display:block;
+    font-size:12px;font-weight:600;
+    color:#64748b;
+    text-transform:uppercase;letter-spacing:.4px;
+    margin-bottom:7px;
+}
+.field .input-wrap{
+    position:relative;
+}
+.field .input-wrap .fi{
+    position:absolute;left:13px;top:50%;
+    transform:translateY(-50%);
+    font-size:15px;pointer-events:none;
+}
+.field input,
+.field textarea{
+    width:100%;
+    padding:11px 12px 11px 40px;
+    border:1.5px solid #e2e8f0;
+    border-radius:10px;
+    font-size:14px;
+    font-family:inherit;
+    color:#1e293b;
+    background:#fafafa;
+    transition:border-color 0.2s,box-shadow 0.2s,background 0.2s;
+    outline:none;
+}
+.field textarea{
+    padding-top:12px;
+    resize:vertical;
+    min-height:80px;
+}
+.field input:focus,
+.field textarea:focus{
+    border-color:#3b82f6;
+    background:white;
+    box-shadow:0 0 0 3px rgba(59,130,246,0.1);
+}
+.field input:disabled{
+    background:#f1f5f9;
+    color:#94a3b8;
+    cursor:not-allowed;
+}
+
+/* ── Skills chips ────────────────────────────────────────────────────── */
+.skills-chips{
+    display:flex;flex-wrap:wrap;gap:6px;
+    margin-top:10px;min-height:32px;
+}
+.chip{
+    background:#eff6ff;color:#2563eb;
+    padding:4px 10px;border-radius:999px;
+    font-size:12px;font-weight:600;
+    border:1px solid #bfdbfe;
+}
+
+/* ── Resume section ──────────────────────────────────────────────────── */
+.resume-drop{
+    border:2px dashed #cbd5e1;
+    border-radius:14px;
+    padding:28px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color 0.2s,background 0.2s;
+    background:#fafafa;
+}
+.resume-drop:hover{
+    border-color:#3b82f6;
+    background:#eff6ff;
+}
+.resume-drop .rd-icon{ font-size:36px;margin-bottom:8px; }
+.resume-drop p{ font-size:14px;color:#64748b;margin:0; }
+.resume-drop span{ font-size:12px;color:#94a3b8; }
+#resumeFileInput{ display:none; }
+
+.resume-status{
+    display:none;
+    background:#f0fdf4;
+    border:1px solid #bbf7d0;
+    border-radius:10px;
+    padding:12px 16px;
+    margin-top:12px;
+    font-size:13px;
+    color:#166534;
+    font-weight:600;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+.btn-primary{
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+    color:white;border:none;
+    padding:12px 28px;
+    border-radius:10px;
+    font-size:14px;font-weight:700;
+    cursor:pointer;
+    transition:opacity 0.2s,transform 0.15s,box-shadow 0.2s;
+    box-shadow:0 4px 14px rgba(37,99,235,0.3);
+    display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{
+    opacity:0.9;transform:translateY(-1px);
+    box-shadow:0 8px 20px rgba(37,99,235,0.35);
+}
+.btn-secondary{
+    background:white;color:#2563eb;
+    border:1.5px solid #bfdbfe;
+    padding:11px 22px;
+    border-radius:10px;
+    font-size:14px;font-weight:600;
+    cursor:pointer;
+    transition:background 0.2s,border-color 0.2s;
+    display:inline-flex;align-items:center;gap:8px;
+}
+.btn-secondary:hover{ background:#eff6ff;border-color:#93c5fd; }
+
+.btn-row{
+    display:flex;gap:12px;justify-content:flex-end;
+    margin-top:20px;padding-top:16px;
+    border-top:1px solid #f1f5f9;
+    flex-wrap:wrap;
+}
+
+/* ── Toast ───────────────────────────────────────────────────────────── */
+#toast{
+    position:fixed;bottom:28px;left:50%;
+    transform:translateX(-50%);
+    padding:12px 24px;
+    border-radius:12px;
+    font-size:14px;font-weight:600;
+    color:white;
+    box-shadow:0 8px 24px rgba(0,0,0,0.2);
+    z-index:9999;
+    opacity:0;
+    transition:opacity 0.3s;
+    pointer-events:none;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media(max-width:720px){
+    .layout{ grid-template-columns:1fr; }
+    .avatar-card{ position:static; }
+    .form-row{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────── -->
+<div class="header">
+    <a class="header-brand" href="dashboard.html">
+        <div class="hb-icon">🤖</div>
+        AI Job Portal
+    </a>
+    <nav class="nav">
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="jobs.html">💼 Jobs</a>
+        <a href="applications.html">📋 Applications</a>
+        <a href="profile.html" class="active">👤 Profile</a>
+        <a onclick="logout()" style="cursor:pointer;">🚪 Logout</a>
+    </nav>
+</div>
+
+<!-- ── Page ────────────────────────────────────────────────────────────── -->
+<div class="page">
+
+    <p class="page-title">My Profile</p>
+    <p class="page-sub">Manage your personal information, skills, and resume.</p>
+
+    <div class="layout">
+
+        <!-- ── Left: avatar + score ──────────────────────────────────────── -->
+        <div>
+            <div class="avatar-card">
+
+                <div class="avatar-wrap">
+                    <img id="profileImg"
+                         src="https://ui-avatars.com/api/?name=User&background=2563eb&color=fff&size=110"
+                         alt="Profile Photo">
+                    <div class="avatar-edit-btn" onclick="document.getElementById('profileFileInput').click()" title="Change photo">✏️</div>
+                    <input type="file" id="profileFileInput" accept="image/*" onchange="previewImage(event)">
+                </div>
+
+                <div class="avatar-name" id="avatarName">Loading…</div>
+                <div class="avatar-email" id="avatarEmail"></div>
+
+                <div class="score-ring">
+                    <div class="sr-label">Resume Score</div>
+                    <div class="sr-value" id="scoreVal">—</div>
+                    <div class="sr-sub">out of 100</div>
+                    <div class="score-bar-wrap">
+                        <div class="score-bar-fill" id="scoreBar" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div class="quick-links">
+                    <a class="ql-btn" href="dashboard.html">
+                        <span class="ql-icon">🏠</span> Dashboard
+                    </a>
+                    <a class="ql-btn" href="applications.html">
+                        <span class="ql-icon">📋</span> My Applications
+                    </a>
+                    <a class="ql-btn" href="jobs.html">
+                        <span class="ql-icon">💼</span> Browse Jobs
+                    </a>
+                    <a class="ql-btn" onclick="logout()" style="cursor:pointer;color:#dc2626;border-color:#fecaca;">
+                        <span class="ql-icon">🚪</span> Logout
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ── Right: form sections ──────────────────────────────────────── -->
+        <div>
+
+            <!-- Personal Info -->
+            <div class="form-section">
+                <div class="fs-header">
+                    <div class="fs-icon" style="background:#eff6ff;">👤</div>
+                    <div>
+                        <h3>Personal Information</h3>
+                        <p>Your basic profile details</p>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label>Full Name</label>
+                        <div class="input-wrap">
+                            <span class="fi">👤</span>
+                            <input type="text" id="name" placeholder="Your full name">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Email Address</label>
+                        <div class="input-wrap">
+                            <span class="fi">📧</span>
+                            <input type="email" id="email" placeholder="your@email.com" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label>Company / Organization</label>
+                        <div class="input-wrap">
+                            <span class="fi">🏢</span>
+                            <input type="text" id="company" placeholder="Where do you work?">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Experience</label>
+                        <div class="input-wrap">
+                            <span class="fi">💼</span>
+                            <input type="text" id="experience" placeholder="e.g. 3 years">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+                </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="form-section">
+                <div class="fs-header">
+                    <div class="fs-icon" style="background:#f0fdf4;">🛠</div>
+                    <div>
+                        <h3>Skills</h3>
+                        <p>Comma-separated list of your technical skills</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Skills</label>
+                    <div class="input-wrap">
+                        <span class="fi">🛠</span>
+                        <input type="text" id="skills"
+                               placeholder="Java, React, Spring Boot, MySQL…"
+                               oninput="renderChips()">
+                    </div>
+                </div>
+
+                <div class="skills-chips" id="skillsChips"></div>
+
+                <div class="btn-row">
+                    <button class="btn-primary" onclick="saveProfile()">💾 Save Skills</button>
+                </div>
+            </div>
+
+            <!-- Resume -->
+            <div class="form-section">
+                <div class="fs-header">
+                    <div class="fs-icon" style="background:#faf5ff;">📄</div>
+                    <div>
+                        <h3>Resume</h3>
+                        <p>Upload your resume — skills will be extracted automatically</p>
+                    </div>
+                </div>
+
+                <div class="resume-drop" onclick="document.getElementById('resumeFileInput').click()"
+                     id="resumeDrop">
+                    <div class="rd-icon">📂</div>
+                    <p>Click to upload your resume</p>
+                    <span>PDF, DOC, DOCX supported</span>
+                </div>
+                <input type="file" id="resumeFileInput" accept=".pdf,.doc,.docx"
+                       onchange="handleResumeSelect(event)">
+
+                <div class="resume-status" id="resumeStatus"></div>
+
+                <div class="btn-row">
+                    <button class="btn-secondary" id="uploadResumeBtn"
+                            onclick="uploadResume()" disabled>
+                        📤 Upload & Analyse Resume
+                    </button>
+                </div>
+            </div>
+
+        </div><!-- /right -->
+    </div><!-- /layout -->
+</div><!-- /page -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+const token  = localStorage.getItem("token");
+const userId = localStorage.getItem("userId");
+
+// ── Toast ─────────────────────────────────────────────────────────────────
+function showToast(msg, ok = true){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.background = ok ? "#16a34a" : "#dc2626";
+    t.style.opacity = "1";
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.style.opacity = "0", 3200);
+}
+
+// ── Load profile ──────────────────────────────────────────────────────────
+function loadProfile(){
+    if(!userId){ window.location.href = "login.html"; return; }
+
+    fetch(`http://localhost:8081/user/profile/${userId}`)
+    .then(r => r.json())
+    .then(user => {
+        document.getElementById("name").value       = user.name       || "";
+        document.getElementById("email").value      = user.email      || "";
+        document.getElementById("company").value    = user.company    || "";
+        document.getElementById("experience").value = user.experience || "";
+        document.getElementById("skills").value     = user.skills     || "";
+
+        document.getElementById("avatarName").innerText  = user.name  || "Your Name";
+        document.getElementById("avatarEmail").innerText = user.email || "";
+
+        if(user.profileImage){
+            document.getElementById("profileImg").src =
+                "http://localhost:8081" + user.profileImage;
+        } else {
+            document.getElementById("profileImg").src =
+                `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name||"U")}&background=2563eb&color=fff&size=110`;
+        }
+
+        renderChips();
+        loadScore();
+    })
+    .catch(() => showToast("Failed to load profile", false));
+}
+
+// ── Resume score ──────────────────────────────────────────────────────────
+function loadScore(){
+    fetch(`http://localhost:8081/ai/score/${userId}`)
+    .then(r => r.json())
+    .then(d => {
+        const s = d.score || 0;
+        document.getElementById("scoreVal").innerText = s;
+        document.getElementById("scoreBar").style.width = s + "%";
+    })
+    .catch(() => {});
+}
+
+// ── Skill chips ───────────────────────────────────────────────────────────
+function renderChips(){
+    const raw = document.getElementById("skills").value;
+    const chips = document.getElementById("skillsChips");
+    if(!raw.trim()){ chips.innerHTML = ""; return; }
+    chips.innerHTML = raw.split(",")
+        .map(s => s.trim())
+        .filter(s => s)
+        .map(s => `<span class="chip">${s}</span>`)
+        .join("");
+}
+
+// ── Save profile ──────────────────────────────────────────────────────────
+function saveProfile(){
+    const data = {
+        name:       document.getElementById("name").value.trim()       || null,
+        email:      document.getElementById("email").value,
+        skills:     document.getElementById("skills").value.trim()     || null,
+        company:    document.getElementById("company").value.trim()    || null,
+        experience: document.getElementById("experience").value.trim() || null
+    };
+
+    fetch(`http://localhost:8081/user/profile/${userId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(() => {
+        showToast("✅ Profile saved successfully");
+        loadProfile();
+    })
+    .catch(() => showToast("Failed to save profile", false));
+}
+
+// ── Profile image ─────────────────────────────────────────────────────────
+function previewImage(e){
+    const file = e.target.files[0];
+    if(!file) return;
+
+    document.getElementById("profileImg").src = URL.createObjectURL(file);
+
+    const fd = new FormData();
+    fd.append("file", file);
+
+    fetch(`http://localhost:8081/user/upload-profile/${userId}`, {
+        method: "POST",
+        body: fd
+    })
+    .then(r => r.text())
+    .then(() => showToast("✅ Profile photo updated"))
+    .catch(() => showToast("Photo upload failed", false));
+}
+
+// ── Resume select ─────────────────────────────────────────────────────────
+function handleResumeSelect(e){
+    const file = e.target.files[0];
+    if(!file) return;
+
+    const drop = document.getElementById("resumeDrop");
+    drop.innerHTML = `
+        <div class="rd-icon">📄</div>
+        <p style="font-weight:600;color:#1e293b;">${file.name}</p>
+        <span>${(file.size/1024).toFixed(1)} KB</span>`;
+
+    document.getElementById("uploadResumeBtn").disabled = false;
+}
+
+// ── Upload resume ─────────────────────────────────────────────────────────
+function uploadResume(){
+    const file = document.getElementById("resumeFileInput").files[0];
+    if(!file){ showToast("Please select a file first", false); return; }
+
+    const btn = document.getElementById("uploadResumeBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ Uploading…";
+
+    const fd = new FormData();
+    fd.append("userId", userId);
+    fd.append("file", file);
+
+    fetch("http://localhost:8081/resume/upload", { method:"POST", body:fd })
+    .then(r => r.json())
+    .then(d => {
+        if(d.success){
+            const status = document.getElementById("resumeStatus");
+            status.style.display = "block";
+            status.innerHTML = `✅ Resume uploaded &amp; analysed!<br>
+                <span style="font-weight:400;color:#166534;">
+                    Skills detected: ${d.skills || "—"}
+                </span>`;
+
+            document.getElementById("skills").value = d.skills || "";
+            renderChips();
+            loadScore();
+            showToast("✅ Resume uploaded and skills extracted");
+        } else {
+            showToast(d.message || "Upload failed", false);
+        }
+        btn.disabled = false;
+        btn.textContent = "📤 Upload & Analyse Resume";
+    })
+    .catch(() => {
+        showToast("Upload failed", false);
+        btn.disabled = false;
+        btn.textContent = "📤 Upload & Analyse Resume";
+    });
+}
+
+// ── Decode email from JWT (kept for compatibility) ────────────────────────
+function getEmailFromToken(token){
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.sub;
+}
+
+function logout(){
+    localStorage.clear();
+    location.href = "login.html";
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+loadProfile();
+</script>
+</body>
+</html>

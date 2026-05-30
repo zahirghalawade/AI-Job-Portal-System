@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Forgot Password</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            display: flex;
+            height: 100vh;
+            background: #0d0d0d;
+            color: white;
+        }
+
+        .left {
+            width: 50%;
+            background: url('https://images.unsplash.com/photo-1518770660439-4636190af475') no-repeat center;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+        }
+
+        .left h1 {
+            font-size: 45px;
+            color: #f4b400;
+        }
+
+        .left p {
+            color: #ccc;
+        }
+
+        .right {
+            width: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #111;
+        }
+
+        .form-box {
+            width: 360px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #1e1e1e;
+            border: none;
+            color: white;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #f4b400;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .link {
+            margin-top: 10px;
+            color: #aaa;
+        }
+
+        .link span {
+            color: #f4b400;
+            cursor: pointer;
+        }
+
+        #msg {
+            margin-top: 10px;
+            color: lightgreen;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- LEFT -->
+<div class="left">
+    <h1>AI Job Portal</h1>
+    <p>Reset your password securely</p>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+    <div class="form-box">
+
+        <h2>Forgot Password</h2>
+
+        <input id="email" placeholder="Enter your email">
+
+        <button onclick="sendOtp()">Send OTP</button>
+
+        <p id="msg"></p>
+
+        <p class="link">
+            Back to <span onclick="goLogin()">Login</span>
+        </p>
+
+    </div>
+</div>
+
+<script>
+function sendOtp() {
+    let email = document.getElementById("email").value;
+
+    if (!email) {
+        document.getElementById("msg").innerText = "Please enter email";
+        return;
+    }
+
+    fetch("http://localhost:8081/auth/forgot-password?email=" + email, {
+        method: "POST"
+    })
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("msg").innerText = data;
+        console.log(data);
+
+        if (data.includes("OTP")) {
+            window.location.href = "otp.html?email=" + email;
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById("msg").innerText = "Something went wrong";
+    });
+}
+
+function goLogin() {
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

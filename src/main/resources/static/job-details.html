@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Job Details</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f5f6fa;
+}
+
+/* HEADER */
+.header {
+    padding: 15px 30px;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.logo {
+    color: #f4b400;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* CARD */
+.container {
+    padding: 40px;
+    display: flex;
+    justify-content: center;
+}
+
+.card {
+    width: 600px;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+    margin-top: 0;
+}
+
+.row {
+    margin: 15px 0;
+}
+
+.label {
+    color: gray;
+    font-size: 13px;
+}
+
+.value {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* BUTTON */
+button {
+    margin-top: 20px;
+    width: 100%;
+    background: #2f6fed;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <div class="logo">AI Job Portal</div>
+</div>
+
+<div class="container">
+
+```
+<div class="card">
+
+    <h2 id="title"></h2>
+
+    <div class="row">
+        <div class="label">Company</div>
+        <div class="value" id="company"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Location</div>
+        <div class="value" id="location"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Salary</div>
+        <div class="value" id="salary"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">Description</div>
+        <div class="value" id="description"></div>
+    </div>
+
+    <button onclick="applyJob()">Apply Now</button>
+
+</div>
+```
+
+</div>
+
+<script>
+
+// 🔥 GET JOB ID FROM URL
+let params = new URLSearchParams(window.location.search);
+let jobId = params.get("id");
+
+// 🔥 TEMP DATA (same as jobs page)
+let jobs = [
+    {id:2483, title:"Data Analyst", company:"TCS", location:"Bangalore", salary:"3 LPA", description:"Data analysis work"},
+    {id:2498, title:"Java Developer", company:"Infosys", location:"Pune", salary:"5 LPA", description:"Spring Boot + Backend"},
+    {id:2501, title:"Frontend Developer", company:"Wipro", location:"Hyderabad", salary:"6 LPA", description:"React UI work"}
+];
+
+// 🔥 LOAD DETAILS
+let job = jobs.find(j => j.id == jobId);
+
+if (job) {
+    document.getElementById("title").innerText = job.title;
+    document.getElementById("company").innerText = job.company;
+    document.getElementById("location").innerText = job.location;
+    document.getElementById("salary").innerText = job.salary;
+    document.getElementById("description").innerText = job.description;
+}
+
+// 🔥 APPLY
+function applyJob() {
+
+    let token = localStorage.getItem("token");
+
+    fetch(`http://localhost:8081/applications/apply/${jobId}`, {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(res => res.text())
+    .then(data => alert("Applied successfully"));
+}
+
+</script>
+
+</body>
+</html>

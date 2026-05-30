@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Recruiter Dashboard</title>
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI';
+background:linear-gradient(to right,#eef2ff,#f8fafc);
+}
+
+.header{
+background:#1e40af;
+color:white;
+padding:15px 30px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position: relative;
+}
+
+.nav{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.nav a{
+margin-left:15px;
+cursor:pointer;
+padding:6px 12px;
+border-radius:6px;
+}
+.nav a:hover{
+background:white;
+color:#1e40af;
+}
+
+.main{padding:30px;}
+
+.section{display:none;}
+.active{display:block;}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+button{
+background:#2563eb;
+color:white;
+border:none;
+padding:8px;
+margin-top:5px;
+border-radius:6px;
+cursor:pointer;
+}
+
+input,textarea{
+width:100%;
+margin:8px 0;
+padding:10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.stats{
+display:flex;
+gap:20px;
+margin-bottom:20px;
+}
+.stat-box{
+flex:1;
+background:white;
+padding:20px;
+border-radius:12px;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h2 id="headerName">Recruiter Dashboard</h2>
+<div class="nav">
+<a onclick="show('home')">Dashboard</a>
+<a onclick="show('post')">Post Job</a>
+<a onclick="show('jobs')">My Jobs</a>
+<a onclick="show('apps')">Applicants</a>
+<a onclick="show('profile')">Profile</a>
+<a onclick="logout()">Logout</a>
+
+<span style="margin-left:10px; position:relative; cursor:pointer; display:flex; align-items:center;" onclick="toggleNotifications()">
+🔔
+<span id="notifCount" style="
+position:absolute;
+top:-6px;
+right:-8px;
+background:red;
+color:white;
+border-radius:50%;
+padding:2px 5px;
+font-size:10px;
+min-width:16px;
+text-align:center;
+">0</span>
+</span>
+
+</div>
+</div>
+
+<!-- 🔥 ADDED (FIXES CRASH) -->
+
+<div id="notifBox" style="
+display:none;
+position:fixed;
+right:20px;
+top:70px;
+width:340px;
+background:white;
+border-radius:16px;
+box-shadow:0 12px 40px rgba(0,0,0,0.18);
+padding:16px;
+z-index:10000;
+max-height:460px;
+overflow-y:auto;
+">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h4 style="margin:0;color:#1e293b;font-size:15px;">🔔 Notifications</h4>
+        <button onclick="markAllRead()" style="
+            background:none;border:1px solid #e2e8f0;
+            color:#64748b;font-size:11px;padding:4px 10px;
+            border-radius:6px;cursor:pointer;margin:0;
+        ">Mark all read</button>
+    </div>
+    <div id="notifList"></div>
+</div>
+
+<div class="main">
+
+<div id="home" class="section active">
+
+    <!-- Stats row -->
+    <div class="stats">
+        <div class="stat-box" style="border-top:4px solid #2563eb;">
+            <div style="font-size:32px;margin-bottom:4px;">💼</div>
+            <h3 id="jobCount" style="font-size:28px;color:#2563eb;margin:0;">0</h3>
+            <p style="color:#64748b;margin:4px 0 0;font-size:14px;">Jobs Posted</p>
+        </div>
+        <div class="stat-box" style="border-top:4px solid #7c3aed;">
+            <div style="font-size:32px;margin-bottom:4px;">👥</div>
+            <h3 id="appCount" style="font-size:28px;color:#7c3aed;margin:0;">0</h3>
+            <p style="color:#64748b;margin:4px 0 0;font-size:14px;">Total Applicants</p>
+        </div>
+        <div class="stat-box" style="border-top:4px solid #16a34a;">
+            <div style="font-size:32px;margin-bottom:4px;">✅</div>
+            <h3 id="selectedCount" style="font-size:28px;color:#16a34a;margin:0;">0</h3>
+            <p style="color:#64748b;margin:4px 0 0;font-size:14px;">Accepted</p>
+        </div>
+    </div>
+
+    <!-- Welcome banner -->
+    <div style="
+        background:linear-gradient(135deg,#1e40af,#2563eb,#7c3aed);
+        border-radius:16px;
+        padding:32px 36px;
+        color:white;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        margin-bottom:28px;
+        box-shadow:0 8px 24px rgba(37,99,235,0.3);
+    ">
+        <div>
+            <h2 style="margin:0 0 8px;font-size:24px;" id="welcomeMsg">Welcome, Recruiter 👋</h2>
+            <p style="margin:0;opacity:0.85;font-size:15px;">Manage your jobs, review applicants, and schedule interviews — all in one place.</p>
+        </div>
+        <div style="font-size:64px;opacity:0.3;">🤖</div>
+    </div>
+
+    <!-- Quick action cards -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px;">
+        <div onclick="show('post')" style="
+            background:white;border-radius:14px;padding:22px;
+            box-shadow:0 4px 14px rgba(0,0,0,0.07);
+            cursor:pointer;text-align:center;
+            border:2px solid transparent;
+            transition:border-color 0.2s,transform 0.15s,box-shadow 0.2s;
+        "
+        onmouseover="this.style.borderColor='#2563eb';this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(37,99,235,0.15)'"
+        onmouseout="this.style.borderColor='transparent';this.style.transform='';this.style.boxShadow='0 4px 14px rgba(0,0,0,0.07)'">
+            <div style="font-size:32px;margin-bottom:10px;">📝</div>
+            <div style="font-weight:700;color:#1e293b;font-size:15px;">Post a Job</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">Create a new job listing</div>
+        </div>
+
+        <div onclick="show('apps')" style="
+            background:white;border-radius:14px;padding:22px;
+            box-shadow:0 4px 14px rgba(0,0,0,0.07);
+            cursor:pointer;text-align:center;
+            border:2px solid transparent;
+            transition:border-color 0.2s,transform 0.15s,box-shadow 0.2s;
+        "
+        onmouseover="this.style.borderColor='#7c3aed';this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(124,58,237,0.15)'"
+        onmouseout="this.style.borderColor='transparent';this.style.transform='';this.style.boxShadow='0 4px 14px rgba(0,0,0,0.07)'">
+            <div style="font-size:32px;margin-bottom:10px;">👥</div>
+            <div style="font-weight:700;color:#1e293b;font-size:15px;">View Applicants</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">Review & manage candidates</div>
+        </div>
+
+        <div onclick="show('jobs')" style="
+            background:white;border-radius:14px;padding:22px;
+            box-shadow:0 4px 14px rgba(0,0,0,0.07);
+            cursor:pointer;text-align:center;
+            border:2px solid transparent;
+            transition:border-color 0.2s,transform 0.15s,box-shadow 0.2s;
+        "
+        onmouseover="this.style.borderColor='#0891b2';this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(8,145,178,0.15)'"
+        onmouseout="this.style.borderColor='transparent';this.style.transform='';this.style.boxShadow='0 4px 14px rgba(0,0,0,0.07)'">
+            <div style="font-size:32px;margin-bottom:10px;">💼</div>
+            <div style="font-weight:700;color:#1e293b;font-size:15px;">My Jobs</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">See all your job listings</div>
+        </div>
+
+        <div onclick="show('profile')" style="
+            background:white;border-radius:14px;padding:22px;
+            box-shadow:0 4px 14px rgba(0,0,0,0.07);
+            cursor:pointer;text-align:center;
+            border:2px solid transparent;
+            transition:border-color 0.2s,transform 0.15s,box-shadow 0.2s;
+        "
+        onmouseover="this.style.borderColor='#16a34a';this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(22,163,74,0.15)'"
+        onmouseout="this.style.borderColor='transparent';this.style.transform='';this.style.boxShadow='0 4px 14px rgba(0,0,0,0.07)'">
+            <div style="font-size:32px;margin-bottom:10px;">👤</div>
+            <div style="font-weight:700;color:#1e293b;font-size:15px;">My Profile</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">Update your recruiter info</div>
+        </div>
+    </div>
+
+    <!-- Recent notifications preview -->
+    <div style="background:white;border-radius:16px;padding:24px;box-shadow:0 4px 14px rgba(0,0,0,0.07);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 style="margin:0;font-size:16px;color:#1e293b;">🔔 Recent Activity</h3>
+            <button onclick="markAllRead()" style="
+                background:none;border:1px solid #e2e8f0;
+                color:#64748b;font-size:12px;padding:5px 12px;
+                border-radius:8px;cursor:pointer;margin:0;
+            ">Mark all read</button>
+        </div>
+        <div id="dashNotifList">
+            <p style="color:#94a3b8;text-align:center;padding:20px;">Loading activity…</p>
+        </div>
+    </div>
+
+</div>
+
+<div id="post" class="section">
+<h2>Post Job</h2>
+
+<input id="title" placeholder="Job Title">
+<input id="company" placeholder="Company Name">
+<input id="location" placeholder="Location">
+<input id="salary" placeholder="Salary">
+<textarea id="description" placeholder="Description"></textarea>
+<input id="skills" placeholder="Skills">
+
+<input type="file" onchange="previewLogo(event)">
+<img id="logoPreview" style="width:80px;height:80px;border-radius:10px;margin-top:10px;">
+
+<button onclick="postJob()">Post Job</button>
+</div>
+
+<div id="jobs" class="section">
+<h2>My Jobs</h2>
+<div id="jobList" class="grid"></div>
+</div>
+
+<div id="apps" class="section">
+<h2>Applicants</h2>
+<div id="appList"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APPLICANT DETAIL MODAL
+     Opens when recruiter clicks on any applicant card
+     ═══════════════════════════════════════════════════════════ -->
+<div id="applicantModal" style="
+    position:fixed;
+    inset:0;
+    background:rgba(15,23,42,0.55);
+    backdrop-filter:blur(4px);
+    z-index:9999;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+">
+    <div style="
+        background:white;
+        border-radius:20px;
+        width:100%;
+        max-width:620px;
+        max-height:90vh;
+        overflow-y:auto;
+        box-shadow:0 25px 60px rgba(0,0,0,0.25);
+        animation:slideUp 0.25s ease;
+    ">
+        <!-- Modal Header -->
+        <div id="modalHeader" style="
+            background:#2563eb;
+            color:white;
+            padding:20px 24px;
+            border-radius:20px 20px 0 0;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        ">
+            <div style="display:flex;gap:14px;align-items:center;">
+                <img id="modalAvatar" src="" style="width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,0.4);">
+                <div>
+                    <h3 id="modalName" style="margin:0;font-size:18px;"></h3>
+                    <p id="modalEmail" style="margin:3px 0 0;font-size:13px;opacity:0.85;"></p>
+                </div>
+            </div>
+            <button onclick="closeModal()" style="
+                background:rgba(255,255,255,0.2);
+                border:none;
+                color:white;
+                font-size:20px;
+                width:36px;height:36px;
+                border-radius:50%;
+                cursor:pointer;
+                display:flex;align-items:center;justify-content:center;
+                padding:0;margin:0;
+            ">✕</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div style="padding:24px;">
+
+            <!-- Job + Score row -->
+            <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:160px;background:#eff6ff;border-radius:12px;padding:14px;">
+                    <p style="margin:0;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;">Applied For</p>
+                    <p id="modalJobTitle" style="margin:4px 0 0;font-weight:700;color:#1e40af;font-size:15px;"></p>
+                    <p id="modalCompany" style="margin:2px 0 0;font-size:12px;color:#475569;"></p>
+                </div>
+                <div style="min-width:120px;background:#f0fdf4;border-radius:12px;padding:14px;text-align:center;">
+                    <p style="margin:0;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;">Match Score</p>
+                    <p id="modalScore" style="margin:4px 0 0;font-weight:800;font-size:26px;color:#16a34a;"></p>
+                </div>
+                <div style="min-width:120px;background:#faf5ff;border-radius:12px;padding:14px;text-align:center;">
+                    <p style="margin:0;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;">Status</p>
+                    <p id="modalStatus" style="margin:4px 0 0;font-weight:700;font-size:14px;"></p>
+                </div>
+            </div>
+
+            <!-- Skills -->
+            <div style="margin-bottom:20px;">
+                <p style="margin:0 0 8px;font-size:13px;font-weight:600;color:#374151;">🛠 Skills</p>
+                <div id="modalSkills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+
+            <!-- Experience -->
+            <div id="modalExpRow" style="margin-bottom:20px;display:none;">
+                <p style="margin:0 0 4px;font-size:13px;font-weight:600;color:#374151;">💼 Experience</p>
+                <p id="modalExp" style="margin:0;color:#475569;font-size:14px;"></p>
+            </div>
+
+            <!-- Current interview info (shown when already scheduled) -->
+            <div id="modalInterviewInfo" style="
+                display:none;
+                background:#fef9c3;
+                border:1px solid #fde047;
+                border-radius:12px;
+                padding:14px;
+                margin-bottom:20px;
+            ">
+                <p style="margin:0 0 6px;font-weight:700;color:#854d0e;font-size:14px;">📅 Interview Already Scheduled</p>
+                <p id="modalInterviewDT" style="margin:2px 0;font-size:13px;color:#713f12;"></p>
+                <p id="modalInterviewLoc" style="margin:2px 0;font-size:13px;color:#713f12;"></p>
+                <p id="modalInterviewMsg" style="margin:2px 0;font-size:13px;color:#713f12;"></p>
+            </div>
+
+            <!-- ── ACTION BUTTONS ── -->
+            <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+                <button id="btnAccept" onclick="modalAction('accept')" style="
+                    flex:1;min-width:120px;
+                    background:#16a34a;
+                    color:white;border:none;
+                    padding:11px 16px;border-radius:10px;
+                    font-size:14px;font-weight:600;cursor:pointer;
+                    display:flex;align-items:center;justify-content:center;gap:6px;
+                ">✅ Accept</button>
+
+                <button id="btnReject" onclick="modalAction('reject')" style="
+                    flex:1;min-width:120px;
+                    background:#dc2626;
+                    color:white;border:none;
+                    padding:11px 16px;border-radius:10px;
+                    font-size:14px;font-weight:600;cursor:pointer;
+                    display:flex;align-items:center;justify-content:center;gap:6px;
+                ">❌ Reject</button>
+
+                <button onclick="downloadResume(currentApp.id)" style="
+                    flex:1;min-width:120px;
+                    background:#7c3aed;
+                    color:white;border:none;
+                    padding:11px 16px;border-radius:10px;
+                    font-size:14px;font-weight:600;cursor:pointer;
+                    display:flex;align-items:center;justify-content:center;gap:6px;
+                    margin:0;
+                ">📄 Resume</button>
+            </div>
+
+            <!-- ── SCHEDULE INTERVIEW FORM ── -->
+            <div style="
+                background:#f8fafc;
+                border:1px solid #e2e8f0;
+                border-radius:14px;
+                padding:18px;
+            ">
+                <p style="margin:0 0 14px;font-weight:700;color:#1e40af;font-size:15px;">📅 Schedule Interview</p>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                    <div>
+                        <label style="font-size:12px;color:#64748b;font-weight:600;">Date & Time</label>
+                        <input type="datetime-local" id="interviewDT" style="
+                            width:100%;margin:4px 0 0;padding:9px 10px;
+                            border:1px solid #cbd5e1;border-radius:8px;
+                            font-size:13px;box-sizing:border-box;
+                        ">
+                    </div>
+                    <div>
+                        <label style="font-size:12px;color:#64748b;font-weight:600;">Location / Link</label>
+                        <input type="text" id="interviewLoc" placeholder="e.g. Zoom / Office Room 3" style="
+                            width:100%;margin:4px 0 0;padding:9px 10px;
+                            border:1px solid #cbd5e1;border-radius:8px;
+                            font-size:13px;box-sizing:border-box;
+                        ">
+                    </div>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <label style="font-size:12px;color:#64748b;font-weight:600;">Message to Candidate (optional)</label>
+                    <textarea id="interviewMsg" rows="2" placeholder="e.g. Please bring your portfolio and ID proof." style="
+                        width:100%;margin:4px 0 0;padding:9px 10px;
+                        border:1px solid #cbd5e1;border-radius:8px;
+                        font-size:13px;resize:vertical;box-sizing:border-box;
+                    "></textarea>
+                </div>
+
+                <button onclick="scheduleInterview()" style="
+                    width:100%;
+                    background:#2563eb;
+                    color:white;border:none;
+                    padding:12px;border-radius:10px;
+                    font-size:14px;font-weight:600;cursor:pointer;
+                    margin:0;
+                ">📨 Send Interview Invite</button>
+            </div>
+
+        </div><!-- /modal body -->
+    </div>
+</div>
+
+<style>
+@keyframes slideUp{
+    from{transform:translateY(30px);opacity:0}
+    to{transform:translateY(0);opacity:1}
+}
+.status-badge{
+    display:inline-block;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+}
+</style>
+
+<div id="profile" class="section">
+<h2>Profile</h2>
+
+<div style="text-align:center;margin-bottom:20px;">
+<img id="profilePreview"
+src="https://via.placeholder.com/150"
+style="width:180px;height:180px;border-radius:50%;object-fit:cover;border:4px solid #2563eb;">
+</div>
+
+<input id="rname" placeholder="Name">
+<input id="remail" placeholder="Email">
+<input id="rcompany" placeholder="Company">
+<input id="rexperience" placeholder="Experience">
+
+<input id="rphone" placeholder="Phone (10 digits)">
+
+<input type="file" onchange="previewProfile(event)">
+
+<button onclick="saveProfile()">Save</button>
+</div>
+
+</div>
+
+<!-- ONLY SCRIPT PART UPDATED — KEEP YOUR HTML SAME -->
+<script>
+
+const token = localStorage.getItem("token");
+const userId = localStorage.getItem("userId");
+console.log("🔥 Logged-in recruiter ID:", userId);
+const role = localStorage.getItem("role");
+const name = localStorage.getItem("name");
+if(name){
+    document.getElementById("headerName").innerText =
+        "Welcome " + name + " 👋";
+}
+
+// 🔒 SECURITY CHECK
+if(!token || role !== "RECRUITER"){
+    location.href = "login.html";
+}
+
+// DOM
+const jobCount = document.getElementById("jobCount");
+const appCount = document.getElementById("appCount");
+const selectedCount = document.getElementById("selectedCount");
+
+const appList = document.getElementById("appList");
+const jobList = document.getElementById("jobList");
+
+const title = document.getElementById("title");
+const company = document.getElementById("company");
+const jobLocation = document.getElementById("location");
+const salary = document.getElementById("salary");
+const description = document.getElementById("description");
+const skills = document.getElementById("skills");
+
+const rname = document.getElementById("rname");
+const remail = document.getElementById("remail");
+const rcompany = document.getElementById("rcompany");
+const rexperience = document.getElementById("rexperience");
+const rphone = document.getElementById("rphone");
+
+const logoPreview = document.getElementById("logoPreview");
+const profilePreview = document.getElementById("profilePreview");
+
+// 🔥 COMMON FETCH CONFIG
+function api(url, options = {}){
+    return fetch(url,{
+        ...options,
+        headers:{
+            "Content-Type":"application/json",
+            "Authorization":"Bearer " + token
+        }
+    }).then(res=>{
+        if(!res.ok) throw new Error("API Error");
+		return res.text().then(text => {
+		    try {
+		        return JSON.parse(text);
+		    } catch {
+		        return text;
+		    }
+		});
+    });
+}
+
+// NAV
+function show(id){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+
+if(id==="jobs") loadJobs();
+if(id==="apps") loadApplicants();
+if(id==="home") loadDashboard();
+ if(id==="profile") loadRecruiterProfile();
+}
+
+// DASHBOARD
+function loadDashboard(){
+Promise.all([
+api("/jobs"),
+api(`/applications`)
+])
+.then(([jobs, apps])=>{
+jobCount.innerText = jobs.length;
+appCount.innerText = apps.length;
+selectedCount.innerText = apps.filter(a=>a.status==="ACCEPTED" || a.status==="SELECTED").length;
+})
+.catch(()=>console.log("Dashboard load error"));
+}
+
+// JOBS
+function loadJobs(){
+api("/jobs")
+.then(data=>{
+jobCount.innerText=data.length;
+
+let html="";
+data.forEach(j=>{
+html+=`
+<div class="card">
+<h3>${j.title}</h3>
+<p>${j.company}</p>
+<button onclick="loadApplicantsByJob(${j.id})">View Applicants</button>
+</div>`;
+});
+jobList.innerHTML=html;
+});
+}
+
+// APPLICANTS — Top 10 per job role
+function loadApplicants(){
+api(`/applications/top10-by-job`)
+.then(groups=>{
+
+if(!groups || groups.length === 0){
+    appList.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;">
+        <h3>No Applicants Yet</h3>
+        <p>Applicants will appear here once candidates apply for your jobs.</p>
+    </div>`;
+    return;
+}
+
+const rankMedals = ["🥇","🥈","🥉"];
+
+// Job role header colors — cycles through a palette
+const jobColors = ["#2563eb","#7c3aed","#0891b2","#059669","#d97706","#dc2626","#db2777"];
+
+let html = `<div style="grid-column:1/-1;margin-bottom:20px;">
+    <h3 style="margin:0;color:#1e40af;font-size:20px;">🏆 Top Applicants by Job Role</h3>
+    <p style="color:#64748b;font-size:13px;margin:6px 0 0;">Each job shows its top 10 candidates ranked by AI match score</p>
+</div>`;
+
+groups.forEach((group, gi)=>{
+
+    const accentColor = jobColors[gi % jobColors.length];
+    const applicants = group.applicants || [];
+
+    // Job role section header
+    html += `
+    <div style="grid-column:1/-1; margin-top:${gi > 0 ? '30px' : '0'};">
+        <div style="
+            background:${accentColor};
+            color:white;
+            padding:14px 20px;
+            border-radius:12px 12px 0 0;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        ">
+            <div>
+                <h3 style="margin:0;font-size:17px;">💼 ${group.jobTitle}</h3>
+                <p style="margin:3px 0 0;font-size:13px;opacity:0.85;">
+                    ${group.company}
+                    ${group.requiredSkills ? ' &nbsp;|&nbsp; 🛠 ' + group.requiredSkills : ''}
+                </p>
+            </div>
+            <div style="text-align:right;">
+                <span style="
+                    background:rgba(255,255,255,0.2);
+                    padding:4px 12px;
+                    border-radius:999px;
+                    font-size:13px;
+                ">${group.totalApplicants} applicant${group.totalApplicants !== 1 ? 's' : ''} total</span>
+                <p style="margin:4px 0 0;font-size:12px;opacity:0.8;">Showing top ${applicants.length}</p>
+            </div>
+        </div>
+
+        <div style="
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+            gap:16px;
+            background:#f8fafc;
+            padding:16px;
+            border-radius:0 0 12px 12px;
+            border:1px solid #e2e8f0;
+            border-top:none;
+        ">`;
+
+    if(applicants.length === 0){
+        html += `<p style="color:#94a3b8;padding:10px;">No applicants for this role yet.</p>`;
+    }
+
+    applicants.forEach((a, index)=>{
+        const rank = index + 1;
+        const medal = rankMedals[index] || `#${rank}`;
+        const score = a.matchScore || 0;
+        const barColor = score >= 75 ? '#22c55e' : score >= 40 ? '#f59e0b' : '#ef4444';
+        const dot = score >= 75 ? '🟢' : score >= 40 ? '🟡' : '🔴';
+
+        // Status badge styling
+        const statusStyle = statusBadgeStyle(a.status);
+
+        html += `
+        <div onclick="openApplicantModal(${JSON.stringify(a).replace(/"/g,'&quot;')}, '${group.jobTitle}', '${group.company}', '${accentColor}')"
+        style="
+            background:white;
+            border-radius:10px;
+            padding:16px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.07);
+            border-left:5px solid ${barColor};
+            position:relative;
+            cursor:pointer;
+            transition:transform 0.15s, box-shadow 0.15s;
+        "
+        onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,0.13)'"
+        onmouseout="this.style.transform='';this.style.boxShadow='0 2px 8px rgba(0,0,0,0.07)'"
+        >
+            <!-- Rank badge -->
+            <div style="
+                position:absolute;
+                top:10px;
+                right:12px;
+                font-size:20px;
+                line-height:1;
+            ">${medal}</div>
+
+            <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+                <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(a.userName)}&background=${accentColor.replace('#','')}&color=fff"
+                    style="width:44px;height:44px;border-radius:50%;flex-shrink:0;">
+                <div>
+                    <div style="font-weight:600;font-size:15px;">👤 ${a.userName}</div>
+                    <div style="color:#64748b;font-size:12px;">📧 ${a.userEmail}</div>
+                </div>
+            </div>
+
+            <!-- Match score bar -->
+            <div style="margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                    <span style="color:#475569;font-weight:600;">Match Score</span>
+                    <span style="font-weight:700;color:${barColor};">${score}% ${dot}</span>
+                </div>
+                <div style="background:#e2e8f0;border-radius:999px;height:7px;">
+                    <div style="width:${score}%;background:${barColor};height:7px;border-radius:999px;"></div>
+                </div>
+            </div>
+
+            ${a.userSkills ? `<p style="font-size:11px;color:#64748b;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🛠 ${a.userSkills}</p>` : ''}
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                <span style="${statusStyle}">${a.status}</span>
+                <span style="font-size:11px;color:#94a3b8;">Click to manage →</span>
+            </div>
+        </div>`;
+    });
+
+    html += `</div></div>`; // close grid + section
+});
+
+appList.style.display = "block";
+appList.innerHTML = html;
+});
+}
+
+function loadApplicantsByJob(jobId){
+show("apps");
+
+api(`/applications/job/${jobId}`)
+.then(data=>{
+if(data.length===0){
+appList.innerHTML="<h3>No Applicants</h3>";
+return;
+}
+
+const jobColors = ["#2563eb","#7c3aed","#0891b2","#059669","#d97706","#dc2626","#db2777"];
+let html = `<div style="margin-bottom:20px;">
+    <h3 style="margin:0;color:#1e40af;">Applicants for this Job</h3>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">`;
+
+data.forEach((a, index)=>{
+    const score = a.matchScore || 0;
+    const barColor = score >= 75 ? '#22c55e' : score >= 40 ? '#f59e0b' : '#ef4444';
+    const accentColor = jobColors[index % jobColors.length];
+    const statusStyle = statusBadgeStyle(a.status);
+    const jobTitle = a.job ? a.job.title : "Job";
+    const company = a.job ? a.job.company : "";
+
+    html += `
+    <div onclick="openApplicantModal(${JSON.stringify(a).replace(/"/g,'&quot;')}, '${jobTitle}', '${company}', '${accentColor}')"
+    style="
+        background:white;border-radius:10px;padding:16px;
+        box-shadow:0 2px 8px rgba(0,0,0,0.07);
+        border-left:5px solid ${barColor};
+        cursor:pointer;transition:transform 0.15s;
+    "
+    onmouseover="this.style.transform='translateY(-3px)'"
+    onmouseout="this.style.transform=''">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(a.userName)}&background=${accentColor.replace('#','')}&color=fff"
+                style="width:44px;height:44px;border-radius:50%;">
+            <div>
+                <div style="font-weight:600;">👤 ${a.userName}</div>
+                <div style="color:#64748b;font-size:12px;">📧 ${a.userEmail}</div>
+            </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span style="${statusStyle}">${a.status}</span>
+            <span style="font-weight:700;color:${barColor};">${score}%</span>
+        </div>
+        <p style="font-size:11px;color:#94a3b8;margin:8px 0 0;text-align:right;">Click to manage →</p>
+    </div>`;
+});
+
+html += `</div>`;
+appList.innerHTML = html;
+});
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODAL LOGIC
+// ═══════════════════════════════════════════════════════════
+
+let currentApp = null; // holds the applicant data currently open in modal
+
+function openApplicantModal(appData, jobTitle, company, accentColor){
+    currentApp = appData;
+
+    // Header color
+    document.getElementById("modalHeader").style.background = accentColor || "#2563eb";
+
+    // Avatar
+    document.getElementById("modalAvatar").src =
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(appData.userName)}&background=${(accentColor||"#2563eb").replace('#','')}&color=fff`;
+
+    // Name / email
+    document.getElementById("modalName").innerText = "👤 " + appData.userName;
+    document.getElementById("modalEmail").innerText = "📧 " + appData.userEmail;
+
+    // Job info
+    document.getElementById("modalJobTitle").innerText = jobTitle || "N/A";
+    document.getElementById("modalCompany").innerText = company || "";
+
+    // Score
+    const score = appData.matchScore || 0;
+    const scoreEl = document.getElementById("modalScore");
+    scoreEl.innerText = score + "%";
+    scoreEl.style.color = score >= 75 ? "#16a34a" : score >= 40 ? "#d97706" : "#dc2626";
+
+    // Status
+    const statusEl = document.getElementById("modalStatus");
+    statusEl.innerText = appData.status;
+    statusEl.style.color = appData.status === "ACCEPTED" ? "#16a34a"
+        : appData.status === "REJECTED" ? "#dc2626"
+        : appData.status === "INTERVIEW_SCHEDULED" ? "#7c3aed"
+        : "#2563eb";
+
+    // Skills chips
+    const skillsEl = document.getElementById("modalSkills");
+    if(appData.userSkills){
+        skillsEl.innerHTML = appData.userSkills.split(",").map(s =>
+            `<span style="
+                background:#eff6ff;color:#1e40af;
+                padding:3px 10px;border-radius:999px;
+                font-size:12px;font-weight:600;
+            ">${s.trim()}</span>`
+        ).join("");
+    } else {
+        skillsEl.innerHTML = `<span style="color:#94a3b8;font-size:13px;">No skills listed</span>`;
+    }
+
+    // Experience
+    if(appData.candidateExperience){
+        document.getElementById("modalExpRow").style.display = "block";
+        document.getElementById("modalExp").innerText = appData.candidateExperience;
+    } else {
+        document.getElementById("modalExpRow").style.display = "none";
+    }
+
+    // Existing interview info
+    const interviewInfo = document.getElementById("modalInterviewInfo");
+    if(appData.interviewDateTime){
+        interviewInfo.style.display = "block";
+        document.getElementById("modalInterviewDT").innerText = "📅 " + appData.interviewDateTime;
+        document.getElementById("modalInterviewLoc").innerText = "📍 " + (appData.interviewLocation || "—");
+        document.getElementById("modalInterviewMsg").innerText = appData.interviewMessage
+            ? "💬 " + appData.interviewMessage : "";
+    } else {
+        interviewInfo.style.display = "none";
+    }
+
+    // Disable accept/reject buttons if already decided
+    const btnAccept = document.getElementById("btnAccept");
+    const btnReject = document.getElementById("btnReject");
+    if(appData.status === "ACCEPTED"){
+        btnAccept.disabled = true;
+        btnAccept.style.opacity = "0.45";
+        btnReject.disabled = false;
+        btnReject.style.opacity = "1";
+    } else if(appData.status === "REJECTED"){
+        btnReject.disabled = true;
+        btnReject.style.opacity = "0.45";
+        btnAccept.disabled = false;
+        btnAccept.style.opacity = "1";
+    } else {
+        btnAccept.disabled = false; btnAccept.style.opacity = "1";
+        btnReject.disabled = false; btnReject.style.opacity = "1";
+    }
+
+    // Clear interview form
+    document.getElementById("interviewDT").value = "";
+    document.getElementById("interviewLoc").value = "";
+    document.getElementById("interviewMsg").value = "";
+
+    // Show modal
+    const modal = document.getElementById("applicantModal");
+    modal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+}
+
+function closeModal(){
+    document.getElementById("applicantModal").style.display = "none";
+    document.body.style.overflow = "";
+}
+
+// Close modal when clicking the dark backdrop
+document.getElementById("applicantModal").addEventListener("click", function(e){
+    if(e.target === this) closeModal();
+});
+
+function modalAction(action){
+    if(!currentApp) return;
+
+    const url = `/applications/${action}/${currentApp.id}`;
+    const label = action === "accept" ? "Accept" : "Reject";
+
+    if(!confirm(`${label} application from ${currentApp.userName}?`)) return;
+
+    fetch(url, {
+        method: "PUT",
+        headers: { "Authorization": "Bearer " + token }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success){
+            // Update status in modal immediately
+            const newStatus = action === "accept" ? "ACCEPTED" : "REJECTED";
+            currentApp.status = newStatus;
+
+            const statusEl = document.getElementById("modalStatus");
+            statusEl.innerText = newStatus;
+            statusEl.style.color = action === "accept" ? "#16a34a" : "#dc2626";
+
+            const btnAccept = document.getElementById("btnAccept");
+            const btnReject = document.getElementById("btnReject");
+            if(action === "accept"){
+                btnAccept.disabled = true; btnAccept.style.opacity = "0.45";
+                btnReject.disabled = false; btnReject.style.opacity = "1";
+            } else {
+                btnReject.disabled = true; btnReject.style.opacity = "0.45";
+                btnAccept.disabled = false; btnAccept.style.opacity = "1";
+            }
+
+            showToast(action === "accept"
+                ? "✅ Application accepted! Candidate notified by email."
+                : "❌ Application rejected. Candidate notified.");
+
+            // Refresh list in background
+            setTimeout(loadApplicants, 600);
+        } else {
+            showToast("⚠️ " + (data.message || "Action failed"), true);
+        }
+    })
+    .catch(() => showToast("⚠️ Network error", true));
+}
+
+function scheduleInterview(){
+    if(!currentApp) return;
+
+    const dt = document.getElementById("interviewDT").value;
+    const loc = document.getElementById("interviewLoc").value.trim();
+    const msg = document.getElementById("interviewMsg").value.trim();
+
+    if(!dt){ showToast("⚠️ Please select a date and time", true); return; }
+    if(!loc){ showToast("⚠️ Please enter a location or meeting link", true); return; }
+
+    // Format datetime nicely for the email
+    const formatted = new Date(dt).toLocaleString("en-IN", {
+        weekday:"long", year:"numeric", month:"long",
+        day:"numeric", hour:"2-digit", minute:"2-digit"
+    });
+
+    const params = new URLSearchParams({
+        dateTime: formatted,
+        location: loc,
+        message: msg
+    });
+
+    fetch(`/applications/interview/${currentApp.id}?${params.toString()}`, {
+        method: "PUT",
+        headers: { "Authorization": "Bearer " + token }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success){
+            // Update modal interview info
+            currentApp.interviewDateTime = formatted;
+            currentApp.interviewLocation = loc;
+            currentApp.interviewMessage = msg;
+            currentApp.status = "INTERVIEW_SCHEDULED";
+
+            document.getElementById("modalStatus").innerText = "INTERVIEW_SCHEDULED";
+            document.getElementById("modalStatus").style.color = "#7c3aed";
+
+            const interviewInfo = document.getElementById("modalInterviewInfo");
+            interviewInfo.style.display = "block";
+            document.getElementById("modalInterviewDT").innerText = "📅 " + formatted;
+            document.getElementById("modalInterviewLoc").innerText = "📍 " + loc;
+            document.getElementById("modalInterviewMsg").innerText = msg ? "💬 " + msg : "";
+
+            showToast("📅 Interview scheduled! Candidate notified by email.");
+            setTimeout(loadApplicants, 600);
+        } else {
+            showToast("⚠️ " + (data.message || "Failed to schedule"), true);
+        }
+    })
+    .catch(() => showToast("⚠️ Network error", true));
+}
+
+// ── Helper: status badge inline style ──────────────────────────────────────
+function statusBadgeStyle(status){
+    const map = {
+        "ACCEPTED":         "background:#dcfce7;color:#166534;",
+        "REJECTED":         "background:#fee2e2;color:#991b1b;",
+        "INTERVIEW_SCHEDULED": "background:#ede9fe;color:#5b21b6;",
+        "APPLIED":          "background:#dbeafe;color:#1e40af;"
+    };
+    const base = "font-size:11px;padding:3px 8px;border-radius:999px;font-weight:600;";
+    return base + (map[status] || "background:#f1f5f9;color:#475569;");
+}
+
+// ── Toast notification ──────────────────────────────────────────────────────
+function showToast(msg, isError = false){
+    let toast = document.getElementById("toastMsg");
+    if(!toast){
+        toast = document.createElement("div");
+        toast.id = "toastMsg";
+        toast.style.cssText = `
+            position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+            padding:12px 24px;border-radius:12px;font-size:14px;font-weight:600;
+            z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.2);
+            transition:opacity 0.4s;
+        `;
+        document.body.appendChild(toast);
+    }
+    toast.style.background = isError ? "#dc2626" : "#16a34a";
+    toast.style.color = "white";
+    toast.style.opacity = "1";
+    toast.innerText = msg;
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { toast.style.opacity = "0"; }, 3500);
+}
+
+function downloadResume(id){
+const token = localStorage.getItem("token");
+window.open(`/applications/download/${id}?token=` + token);
+}
+
+// POST JOB
+function postJob(){
+const job={
+title:title.value,
+company:company.value,
+location:jobLocation.value,
+salary:salary.value,
+description:description.value,
+requiredSkills:skills.value
+};
+
+api("/jobs",{
+method:"POST",
+body:JSON.stringify(job)
+})
+.then(()=>{
+alert("Job Posted");
+
+title.value="";
+company.value="";
+jobLocation.value="";
+salary.value="";
+description.value="";
+skills.value="";
+
+loadJobs();
+show("jobs");
+});
+}
+
+// PROFILE
+function loadRecruiterProfile(){
+api(`/user/profile/${userId}`)
+.then(user=>{
+rname.value = user.name || "";
+remail.value = user.email || "";
+rcompany.value = user.company || "";
+rexperience.value = user.experience || "";
+rphone.value = user.phone || "";
+document.getElementById("headerName").innerText =
+    "Welcome " + (user.name || "Recruiter") + " 👋";
+if(user.profileImage){
+    profilePreview.src = `http://localhost:8081${user.profileImage}`;
+}
+});
+}
+
+function saveProfile(){
+api(`/user/recruiter/${userId}`,{
+method:"PUT",
+body:JSON.stringify({
+name:rname.value,
+email:remail.value,
+company:rcompany.value,
+experience:rexperience.value,
+phone:rphone.value
+})
+})
+.then(()=>{
+    alert("✅ Profile saved successfully");
+    loadRecruiterProfile();   // 🔥 refresh data instantly
+});
+}
+
+// LOGOUT
+function logout(){
+localStorage.clear();
+location.href="login.html";
+}
+function loadNotifications(){
+
+    if(!userId) return;
+
+    fetch(`/notifications/${userId}`, {
+        headers: { "Authorization": "Bearer " + token }
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        const unread = data.filter(n => !n.read).length;
+        document.getElementById("notifCount").innerText = unread > 0 ? unread : "0";
+
+        // ── Type → icon + color ──────────────────────────────────────────
+        const typeMap = {
+            "NEW_APPLICATION":           { icon:"👤", color:"#2563eb", border:"#2563eb", bg:"#dbeafe" },
+            "APPLICATION_ACCEPTED":      { icon:"✅", color:"#16a34a", border:"#16a34a", bg:"#dcfce7" },
+            "APPLICATION_REJECTED":      { icon:"❌", color:"#dc2626", border:"#dc2626", bg:"#fee2e2" },
+            "INTERVIEW_SCHEDULED":       { icon:"📅", color:"#7c3aed", border:"#7c3aed", bg:"#ede9fe" },
+            "INTERVIEW_SCHEDULED_CONFIRM":{ icon:"📅", color:"#7c3aed", border:"#7c3aed", bg:"#ede9fe" },
+            "RECRUITER_ACTION":          { icon:"🔄", color:"#0891b2", border:"#0891b2", bg:"#e0f2fe" },
+            "APPLIED":                   { icon:"📨", color:"#2563eb", border:"#2563eb", bg:"#dbeafe" }
+        };
+
+        function buildNotifHTML(n){
+            const cfg = typeMap[n.type] || { icon:"🔔", color:"#2563eb", border:"#2563eb", bg:"#dbeafe" };
+            const isUnread = !n.read;
+            return `
+            <div onclick="markRead(${n.id})" style="
+                background:${isUnread ? cfg.bg : '#f8fafc'};
+                border-left:4px solid ${isUnread ? cfg.border : '#e2e8f0'};
+                border-radius:10px;
+                padding:11px 13px;
+                margin-bottom:8px;
+                cursor:pointer;
+                opacity:${isUnread ? '1' : '0.6'};
+                transition:opacity 0.2s, transform 0.15s;
+                display:flex;gap:10px;align-items:flex-start;
+            "
+            onmouseover="this.style.transform='scale(1.01)'"
+            onmouseout="this.style.transform='scale(1)'">
+                <span style="font-size:18px;flex-shrink:0;margin-top:1px;">${cfg.icon}</span>
+                <div style="flex:1;min-width:0;">
+                    <p style="
+                        margin:0;font-size:13px;
+                        font-weight:${isUnread ? '600' : '400'};
+                        color:${isUnread ? '#1e293b' : '#64748b'};
+                        line-height:1.4;
+                    ">${n.message}</p>
+                    ${isUnread ? `<p style="margin:3px 0 0;font-size:11px;color:${cfg.color};font-weight:600;">● New</p>` : '<p style="margin:3px 0 0;font-size:11px;color:#94a3b8;">✓ Read</p>'}
+                </div>
+            </div>`;
+        }
+
+        // newest first
+        const sorted = [...data].reverse();
+
+        const html = sorted.length === 0
+            ? `<p style="text-align:center;color:#94a3b8;font-size:13px;padding:16px;">No notifications yet</p>`
+            : sorted.map(buildNotifHTML).join("");
+
+        document.getElementById("notifList").innerHTML = html;
+
+        // Also update the dashboard activity panel if visible
+        const dashPanel = document.getElementById("dashNotifList");
+        if(dashPanel){
+            const recent = sorted.slice(0, 6);
+            dashPanel.innerHTML = recent.length === 0
+                ? `<p style="color:#94a3b8;text-align:center;padding:20px;">No recent activity</p>`
+                : recent.map(buildNotifHTML).join("");
+        }
+    })
+    .catch(err => console.error("Notification error:", err));
+}
+
+function markRead(id){
+    fetch(`/notifications/read/${id}`,{
+        method:"PUT",
+        headers:{ "Authorization": "Bearer " + token }
+    })
+    .then(()=>loadNotifications())
+    .catch(err => console.error("Mark read error:", err));
+}
+
+function markAllRead(){
+    fetch(`/notifications/${userId}`, {
+        headers:{ "Authorization": "Bearer " + token }
+    })
+    .then(r => r.json())
+    .then(data => {
+        const unread = data.filter(n => !n.read);
+        Promise.all(unread.map(n =>
+            fetch(`/notifications/read/${n.id}`, {
+                method:"PUT",
+                headers:{ "Authorization": "Bearer " + token }
+            })
+        )).then(() => loadNotifications());
+    });
+}
+// INIT
+loadDashboard();
+loadNotifications();
+loadRecruiterProfile();
+
+function toggleNotifications(){
+    const box = document.getElementById("notifBox");
+    box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+// Close notification box when clicking outside
+document.addEventListener("click", function(e){
+    const box = document.getElementById("notifBox");
+    const bell = document.querySelector("[onclick='toggleNotifications()']");
+    if(box && box.style.display === "block"){
+        if(!box.contains(e.target) && (!bell || !bell.contains(e.target))){
+            box.style.display = "none";
+        }
+    }
+});
+function previewProfile(event){
+    const file = event.target.files[0];
+
+    if(!file) return;
+
+    // preview
+    const imageURL = URL.createObjectURL(file);
+    profilePreview.src = imageURL;
+
+    // 🔥 upload to backend
+    const formData = new FormData();
+    formData.append("file", file);
+
+    fetch(`/user/upload-profile/${userId}`, {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer " + token
+        },
+        body: formData
+    })
+    .then(res => res.text())
+    .then(msg => {
+        console.log("Upload success:", msg);
+    })
+    .catch(err => {
+        console.error("Upload error:", err);
+    });
+}
+
+function previewLogo(event){
+    const file = event.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById("logoPreview").src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+</script>
+</body>
+</html>
